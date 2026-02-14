@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatChain – National Blockchain Voting System | India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-vibe">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div id="app">
+    <header class="header">
+      <a href="#home" class="logo">
+        <span class="logo-icon">भारत</span>
+        <span class="logo-text">BharatChain</span>
+      </a>
+      <nav class="nav">
+        <a href="#results" class="nav-link">Results</a>
+        <a href="#explorer" class="nav-link">Explorer</a>
+        <a href="#future" class="nav-link">Future</a>
+        <span id="nav-user"></span>
+        <a href="#login" id="nav-login" class="btn-cta">Cast Your Vote</a>
+        <button id="nav-logout" class="btn-ghost" style="display:none">Logout</button>
+        <button id="theme-toggle" class="btn-icon" title="Toggle theme">🌙</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- HOME -->
+      <section id="page-home" class="page">
+        <section class="hero hero-split">
+          <div class="hero-left">
+            <p class="hero-hindi">भारत का भविष्य</p>
+            <h1 class="hero-title">Reimagining Indian <span class="hero-title-accent">Democracy with Blockchain</span></h1>
+            <p class="hero-sub">Transparent. Immutable. Accessible. The future of voting is here.</p>
+            <div class="hero-btns">
+              <a href="#login" class="btn btn-primary">Cast Your Vote</a>
+              <a href="#results" class="btn btn-glass">Explore Transparency</a>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="hero-visual">
+              <div class="floating-card card-votes"><span class="fc-icon">👤</span><strong>2.4M+</strong> Votes Cast</div>
+              <div class="floating-card card-transparency"><span class="fc-icon">🛡</span><strong>100%</strong> Transparency</div>
+              <div class="floating-card card-tamper"><span class="fc-icon">🔒</span><strong>0</strong> Tampering</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title">Why the Current System Fails</h2>
+          <div class="card-grid">
+            <article class="card" style="--i:0"><span class="card-icon">⚙️</span><h3>EVM Malfunction</h3><p>Hardware dependency and technical glitches affect trust.</p></article>
+            <article class="card" style="--i:1"><span class="card-icon">📋</span><h3>VVPAT Mismatch</h3><p>Discrepancies between EVM and paper trail.</p></article>
+            <article class="card" style="--i:2"><span class="card-icon">🔄</span><h3>Re-Polling Issues</h3><p>Costly and delayed re-elections.</p></article>
+            <article class="card" style="--i:3"><span class="card-icon">⏱️</span><h3>Delayed Results</h3><p>Manual counting causes long waits.</p></article>
+          </div>
+        </section>
+
+        <section class="section section-glow">
+          <h2 class="section-title">Proposed Solution</h2>
+          <ul class="solution-list">
+            <li><span class="tick">✓</span> Immutable blockchain ledger</li>
+            <li><span class="tick">✓</span> Smart contract vote validation</li>
+            <li><span class="tick">✓</span> One-person one-vote enforcement</li>
+            <li><span class="tick">✓</span> Instant counting</li>
+          </ul>
+        </section>
+
+        <section class="stats-strip">
+          <div class="stat-item"><div class="stat-icon stat-green">✓</div><span class="stat-value">99.9%</span><span class="stat-label">Uptime</span></div>
+          <div class="stat-item"><div class="stat-icon stat-saffron">👤</div><span class="stat-value" id="home-votes-count">0</span><span class="stat-label">Votes Processed</span></div>
+          <div class="stat-item"><div class="stat-icon stat-purple">⏱</div><span class="stat-value">&lt;1 sec</span><span class="stat-label">Transaction Time</span></div>
+          <div class="stat-item"><div class="stat-icon stat-cyan">₹</div><span class="stat-value">0</span><span class="stat-label">Voter Cost</span></div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title">Technology Stack</h2>
+          <div class="tags">
+            <span>React</span><span>Node.js</span><span>MongoDB</span><span>Blockchain</span><span>Aadhaar Simulation</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- LOGIN - Secure Authentication -->
+      <section id="page-login" class="page hidden">
+        <div class="form-wrap">
+          <div class="auth-card">
+            <div class="auth-icon"><span class="auth-shield">🛡</span></div>
+            <h1 class="auth-title">Secure Authentication</h1>
+            <p class="auth-sub">Aadhaar-based voter verification</p>
+            <div class="stepper">
+              <div class="stepper-item active" data-step="aadhaar"><span class="stepper-icon">🪪</span><span>Aadhaar</span></div>
+              <div class="stepper-line"></div>
+              <div class="stepper-item" data-step="otp"><span class="stepper-icon">🔐</span><span>OTP</span></div>
+              <div class="stepper-line"></div>
+              <div class="stepper-item" data-step="facial"><span class="stepper-icon">👤</span><span>Facial</span></div>
+            </div>
+            <form id="login-form">
+              <div id="step-aadhaar">
+                <label class="input-label">Aadhaar Number</label>
+                <input type="text" id="aadhaar" placeholder="Enter 12-digit Aadhaar" maxlength="14" class="input-neo" />
+                <p class="digit-count"><span id="aadhaar-count">0</span>/12 digits</p>
+                <button type="submit" class="btn btn-saffron full">Send OTP</button>
+              </div>
+              <div id="step-otp" class="hidden">
+                <label class="input-label">OTP</label>
+                <input type="text" id="otp" placeholder="Enter 6-digit OTP (use 123456)" maxlength="6" class="input-neo" />
+                <button type="submit" class="btn btn-saffron full">Verify & Login</button>
+                <button type="button" id="back-aadhaar" class="btn btn-ghost full">Change Aadhaar</button>
+              </div>
+            </form>
+            <p class="security-msg"><span class="security-check">✓</span> Your data is encrypted and secured using blockchain technology. We never store your biometric data.</p>
+            <p class="footer-link"><a href="#home">← Back to Home</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD - Voter Panel -->
+      <section id="page-dashboard" class="page hidden">
+        <div class="voter-bar">
+          <div class="voter-info"><span class="voter-avatar">👤</span><span id="voter-name">Demo Voter</span><br><span class="voter-aadhaar">Aadhaar: ****-****-<span id="aadhaar-last4">1234</span></span></div>
+          <div class="voter-constituency"><span class="voter-label">Constituency</span><span id="constituency-name">Mumbai North, Maharashtra</span></div>
+          <div class="voter-status"><span class="voter-label">Status</span><span class="status-dot" id="status-dot"></span><span id="status-text">Not Voted</span></div>
+        </div>
+        <h2 class="dashboard-head">Select Your Candidate</h2>
+        <div id="vote-success" class="success-card hidden">
+          <div class="success-icon">✓</div>
+          <h2>Your vote has been recorded successfully.</h2>
+          <p>Your vote is now on the blockchain.</p>
+          <p class="mono">Transaction ID: <span id="tx-id"></span></p>
+          <p class="mono">Block: <span id="block-num"></span> · Hash: <span id="block-hash"></span></p>
+        </div>
+        <div id="already-voted" class="card card-done hidden">
+          <p>You have already cast your vote.</p>
+          <p class="mono small" id="my-tx"></p>
+          <a href="#results" class="link-accent">View Results →</a>
+        </div>
+        <div id="candidates-list" class="candidate-grid"></div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="page-results" class="page hidden">
+        <h1 class="page-head">Real-Time Results</h1>
+        <p class="muted">Live vote counting with blockchain audit trail</p>
+        <div class="kpi-row">
+          <div class="kpi-card kpi-orange"><div class="kpi-icon">✓</div><span id="total-votes" class="kpi-value">0</span><span class="kpi-label">Total Votes Cast</span></div>
+          <div class="kpi-card kpi-green"><div class="kpi-icon">👤</div><span id="registered-voters" class="kpi-value">—</span><span class="kpi-label">Registered Voters</span></div>
+          <div class="kpi-card kpi-purple"><div class="kpi-icon">%</div><span id="turnout-pct" class="kpi-value">0%</span><span class="kpi-label">Voter Turnout</span></div>
+        </div>
+        <div class="results-two-col">
+          <div class="card">
+            <h2 class="card-head">Vote Distribution</h2>
+            <div id="results-bars" class="results-bars"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-head">Vote Share %</h2>
+            <div id="results-pie-legend" class="pie-legend"></div>
+            <div id="results-pie" class="results-pie"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-head">Results by Candidate</h2>
+          <div id="results-rows" class="results-rows"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-head">Public Audit – Ledger</h2>
+          <table class="ledger-table">
+            <thead><tr><th>Transaction ID</th><th>Block #</th><th>Timestamp</th></tr></thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EXPLORER -->
+      <section id="page-explorer" class="page hidden">
+        <h1 class="page-head">Blockchain Explorer</h1>
+        <p class="muted">Blocks linked by previous hash</p>
+        <div id="blocks-list" class="blocks-list"></div>
+      </section>
+
+      <!-- FUTURE -->
+      <section id="page-future" class="page hidden">
+        <h1 class="page-head">Future Features</h1>
+        <p class="muted">Roadmap for BharatChain</p>
+        <div class="card-grid">
+          <article class="card"><span class="card-icon">👆</span><h3>Biometric authentication</h3><p>Fingerprint and iris for stronger voter identity.</p></article>
+          <article class="card"><span class="card-icon">🌍</span><h3>NRI voting</h3><p>Secure overseas voting for Indian citizens.</p></article>
+          <article class="card"><span class="card-icon">🔐</span><h3>Quantum-resistant encryption</h3><p>Future-proof crypto for long-term integrity.</p></article>
+          <article class="card"><span class="card-icon">🤖</span><h3>AI fraud detection</h3><p>Real-time anomaly and duplicate vote detection.</p></article>
+          <article class="card"><span class="card-icon">📱</span><h3>Mobile app</h3><p>Official BharatChain app for smartphones.</p></article>
+          <article class="card"><span class="card-icon">📊</span><h3>Public audit dashboard</h3><p>Open, real-time audit for every citizen.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-main">
+      <div class="footer-strip">
+        <div class="stat-item"><div class="stat-icon stat-green">✓</div><span class="stat-value">99.9%</span><span class="stat-label">Uptime</span></div>
+        <div class="stat-item"><div class="stat-icon stat-saffron">👤</div><span class="stat-value" id="footer-votes-count">0</span><span class="stat-label">Votes Processed</span></div>
+        <div class="stat-item"><div class="stat-icon stat-purple">⏱</div><span class="stat-value">&lt;1 sec</span><span class="stat-label">Transaction Time</span></div>
+        <div class="stat-item"><div class="stat-icon stat-cyan">₹</div><span class="stat-value">0</span><span class="stat-label">Voter Cost</span></div>
+      </div>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="footer-logo">🔗</div>
+          <p class="footer-logo-label">BLOCKCHAIN VOTING</p>
+          <h3 class="footer-name">BharatChain</h3>
+          <p class="footer-tagline">Securing Democracy, One Block at a Time</p>
+          <div class="footer-social">
+            <a href="#" class="social-btn" title="X">𝕏</a>
+            <a href="#" class="social-btn" title="LinkedIn">in</a>
+            <a href="#" class="social-btn" title="GitHub">⌘</a>
+            <a href="#" class="social-btn" title="YouTube">▶</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Platform</h4>
+          <a href="#home">How It Works</a>
+          <a href="#login">Security Features</a>
+          <a href="#explorer">Blockchain Explorer</a>
+          <a href="#">API Documentation</a>
+          <a href="#">FAQs</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Resources</h4>
+          <a href="#">Whitepaper</a>
+          <a href="#">Technical Docs</a>
+          <a href="#">Case Studies</a>
+          <a href="#">Media Kit</a>
+          <a href="#">Contact Support</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Legal & Compliance</h4>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Election Commission Guidelines</a>
+          <a href="#">Data Protection</a>
+          <a href="#">Accessibility Statement</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>Made by <strong>Tirth Kamleshsinh Chauhan</strong> · Reg No: 2427030288 · PBL – Problem Based Learning · India</p>
+      </div>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

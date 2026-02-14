@@ -1,0 +1,17 @@
+{
+  "name": "bharat-chain-voting",
+  "version": "1.0.0",
+  "description": "BharatChain – National Blockchain Voting System | PBL by Tirth Kamleshsinh Chauhan",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "echo Run 'npm run dev:backend' and 'npm run dev:frontend' in two terminals",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && npm start"
+  },
+  "keywords": ["blockchain", "voting", "india", "election", "pbl"],
+  "author": "Tirth Kamleshsinh Chauhan",
+  "license": "MIT"
+}

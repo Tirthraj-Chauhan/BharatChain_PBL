@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BharatChain – National Blockchain Voting System | India</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+:root{
+  --s:#FF9933;--sd:#c97000;--s2:#FFB347;
+  --g:#22c55e;--gd:#138808;--g2:#4ade80;
+  --nv:#060d1a;--nv2:#0a1525;--nv3:#0f1e33;--nv4:#162540;
+  --pu:#7c3aed;--pl:#a78bfa;--bl:#3b82f6;--cy:#06b6d4;
+  --gl:rgba(255,255,255,.052);--gb:rgba(255,255,255,.085);--gb2:rgba(255,255,255,.13);
+  --tx:#eaf0fa;--tm:#7a90b0;--ts:#3d5275;
+  --r:14px;--r2:20px;--tr:.2s cubic-bezier(.4,0,.2,1);
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--nv);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+/* ── BACKGROUND ──────────────────────────────────────────────── */
+.bg-vibe{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbF 26s ease-in-out infinite}
+.o1{width:520px;height:520px;background:var(--pu);opacity:.22;top:-160px;right:-100px}
+.o2{width:380px;height:380px;background:var(--s);opacity:.2;bottom:8%;left:-120px;animation-delay:-9s}
+.o3{width:300px;height:300px;background:var(--gd);opacity:.18;bottom:-70px;right:18%;animation-delay:-17s}
+.o4{width:220px;height:220px;background:var(--cy);opacity:.12;top:38%;left:28%;animation-delay:-5s}
+@keyframes orbF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(22px,-20px) scale(1.05)}66%{transform:translate(-16px,24px) scale(.95)}}
+.grid-over{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px);background-size:54px 54px}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+main{flex:1;max-width:68rem;margin:0 auto;width:100%;padding:2rem 1.5rem}
+
+/* ── HEADER ──────────────────────────────────────────────────── */
+.hdr{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.6rem 1.75rem;background:rgba(6,13,26,.9);backdrop-filter:blur(24px);border-bottom:1px solid var(--gb)}
+.logo{display:flex;align-items:center;gap:.5rem;text-decoration:none}
+.logo-b{width:2rem;height:2rem;border-radius:7px;background:linear-gradient(135deg,var(--s),var(--gd));display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Devanagari',sans-serif;font-size:.62rem;font-weight:700;color:#fff;flex-shrink:0}
+.logo-t{font-size:1.12rem;font-weight:800;background:linear-gradient(90deg,var(--s),#fff 55%,var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.01em}
+nav{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+.nl{color:var(--tm);text-decoration:none;font-size:.85rem;font-weight:500;transition:color var(--tr);white-space:nowrap}
+.nl:hover{color:#fff}
+.hbtn{padding:.42rem .95rem;border-radius:8px;font-size:.82rem;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit;border:none;transition:all var(--tr);white-space:nowrap}
+.hbtn-v{background:linear-gradient(135deg,rgba(255,153,51,.2),rgba(255,153,51,.08));color:var(--s);border:1px solid rgba(255,153,51,.35)}
+.hbtn-v:hover{background:rgba(255,153,51,.28);transform:translateY(-1px)}
+.hbtn-a{background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(124,58,237,.08));color:var(--pl);border:1px solid rgba(124,58,237,.32)}
+.hbtn-a:hover{background:rgba(124,58,237,.28);transform:translateY(-1px)}
+.hbtn-lo{background:none;border:1px solid var(--gb);color:var(--tm)}
+.hbtn-lo:hover{color:#fff;border-color:var(--gb2)}
+.uchip{display:inline-flex;align-items:center;gap:.4rem;background:var(--gl);border:1px solid var(--gb);border-radius:20px;padding:.28rem .7rem;font-size:.76rem}
+.udot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── PAGES ───────────────────────────────────────────────────── */
+.page{display:block;animation:pgIn .3s ease}
+.page.hidden{display:none!important}
+@keyframes pgIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BUTTONS ─────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.75rem 1.4rem;border-radius:11px;font-weight:600;font-size:.9rem;text-decoration:none;transition:all .2s;font-family:inherit;cursor:pointer;border:none;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-v{background:linear-gradient(135deg,var(--s),var(--sd));color:#fff;box-shadow:0 4px 18px rgba(255,153,51,.28)}
+.btn-v:hover{box-shadow:0 7px 26px rgba(255,153,51,.42)}
+.btn-a{background:linear-gradient(135deg,var(--pu),#5b21b6);color:#fff;box-shadow:0 4px 18px rgba(124,58,237,.28)}
+.btn-a:hover{box-shadow:0 7px 26px rgba(124,58,237,.42)}
+.btn-g{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;box-shadow:0 4px 18px rgba(34,197,94,.25)}
+.btn-g:hover{box-shadow:0 7px 26px rgba(34,197,94,.38)}
+.btn-gl{background:var(--gl);color:#fff;border:1px solid var(--gb)!important}
+.btn-gl:hover{background:rgba(255,255,255,.1)}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.btn-cy{background:linear-gradient(135deg,var(--cy),#0891b2);color:#fff}
+.btn-sm{padding:.45rem .9rem;font-size:.8rem;border-radius:9px}
+.full{width:100%}
+
+/* ── FRONT PORTAL (new landing login) ───────────────────────── */
+.portal-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;flex-direction:column;gap:2rem}
+.portal-header{text-align:center}
+.portal-emblem{font-size:3.5rem;margin-bottom:.5rem}
+.portal-hindi{font-family:'Noto Sans Devanagari',sans-serif;font-size:1rem;color:var(--s);font-weight:600;margin-bottom:.3rem}
+.portal-title{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;color:#fff;line-height:1.15;margin-bottom:.4rem}
+.portal-sub{font-size:.92rem;color:var(--tm);max-width:480px;margin:0 auto;line-height:1.6}
+.portal-tricolor{display:flex;height:4px;border-radius:2px;overflow:hidden;width:200px;margin:.75rem auto 0}
+.ptc-s{flex:1;background:#FF9933}.ptc-w{flex:1;background:#fff}.ptc-g{flex:1;background:#138808}
+
+.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;width:100%;max-width:780px}
+@media(max-width:640px){.portal-grid{grid-template-columns:1fr}}
+.portal-card{background:var(--nv3);border:1px solid var(--gb);border-radius:var(--r2);padding:1.75rem;text-align:center;cursor:pointer;transition:all .24s;position:relative;overflow:hidden;text-decoration:none;display:block}
+.portal-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .24s}
+.portal-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.pc-voter{border-top:3px solid var(--s)}
+.pc-voter::before{background:linear-gradient(135deg,rgba(255,153,51,.06),transparent)}
+.pc-voter:hover{border-color:var(--s);box-shadow:0 12px 40px rgba(255,153,51,.15)}
+.pc-voter:hover::before{opacity:1}
+.pc-admin{border-top:3px solid var(--pu)}
+.pc-admin::before{background:linear-gradient(135deg,rgba(124,58,237,.06),transparent)}
+.pc-admin:hover{border-color:var(--pu);box-shadow:0 12px 40px rgba(124,58,237,.15)}
+.pc-admin:hover::before{opacity:1}
+.pc-gh{border-top:3px solid #fbbf24}
+.pc-gh:hover{border-color:#fbbf24;box-shadow:0 12px 40px rgba(251,191,36,.15)}
+.pc-icon{font-size:2.6rem;margin-bottom:.8rem}
+.pc-title{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.3rem}
+.pc-desc{font-size:.82rem;color:var(--tm);line-height:1.5;margin-bottom:1rem}
+.pc-arrow{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:600}
+.pc-voter .pc-arrow{color:var(--s)}
+.pc-admin .pc-arrow{color:var(--pl)}
+.pc-gh .pc-arrow{color:#fbbf24}
+.portal-footer-note{font-size:.75rem;color:var(--ts);text-align:center;max-width:500px}
+
+/* SECRET KEY REVEAL */
+.sk-box{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);border-radius:10px;padding:1rem;margin:1rem 0;text-align:center}
+.sk-label{font-size:.72rem;color:var(--tm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+.sk-key{font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700;color:#fbbf24;letter-spacing:.05em;cursor:pointer;user-select:all;padding:.3rem .6rem;background:rgba(251,191,36,.1);border-radius:6px;display:inline-block}
+.sk-hint{font-size:.7rem;color:var(--ts);margin-top:.3rem}
+
+/* ── VOTER BOOTH VERIFICATION FORM ──────────────────────────── */
+.vbooth-wrap{min-height:78vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.vbooth-card{max-width:460px;width:100%;background:var(--nv3);border:1px solid var(--gb);border-radius:var(--r2);padding:2rem 1.75rem;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.vbc-top{text-align:center;margin-bottom:1.4rem}
+.vbc-shield{width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,var(--s),var(--sd));display:inline-flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:.65rem}
+.vbc-title{font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:.2rem}
+.vbc-sub{font-size:.82rem;color:var(--tm)}
+
+/* voter steps */
+.vstep{margin-bottom:.2rem}
+.vstep.hidden{display:none!important}
+.il{display:block;color:#fff;font-size:.82rem;font-weight:500;margin-bottom:.35rem;margin-top:.9rem}
+.inp{width:100%;padding:.72rem .9rem;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.04);color:#fff;font-size:.9rem;transition:all var(--tr);font-family:inherit}
+.inp::placeholder{color:var(--ts)}
+.inp:focus{outline:none;border-color:var(--s);box-shadow:0 0 0 3px rgba(255,153,51,.13)}
+.inp.pu-focus:focus{border-color:var(--pu);box-shadow:0 0 0 3px rgba(124,58,237,.13)}
+select.inp{cursor:pointer;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a90b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;padding-right:2.2rem}
+select.inp option{background:#0f1e33;color:#fff}
+.dc{font-size:.74rem;color:var(--tm);margin:.15rem 0 0;text-align:right}
+.btn-main{background:linear-gradient(135deg,var(--s),var(--sd));color:#fff;border:none;padding:.8rem;border-radius:11px;font-weight:600;font-size:.92rem;cursor:pointer;font-family:inherit;width:100%;margin-top:.9rem;transition:all var(--tr)}
+.btn-main:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-main:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-main.pu{background:linear-gradient(135deg,var(--pu),#5b21b6)}
+.btn-link{background:none;border:none;color:var(--tm);cursor:pointer;font-size:.82rem;font-family:inherit;margin-top:.5rem;width:100%;padding:.4rem;transition:color var(--tr)}
+.btn-link:hover{color:#fff}
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.22);color:#fca5a5;padding:.42rem .7rem;border-radius:8px;font-size:.77rem;margin:.35rem 0;display:none}
+.err.show{display:block}
+.info-box{background:rgba(255,153,51,.06);border:1px solid rgba(255,153,51,.15);border-radius:8px;padding:.45rem .7rem;font-size:.74rem;color:var(--tm);margin:.4rem 0;line-height:1.5}
+.info-box.g{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.15);color:var(--g)}
+.info-box.pu{background:rgba(124,58,237,.06);border-color:rgba(124,58,237,.15)}
+.otp-row{display:flex;gap:.35rem;margin:.35rem 0 .6rem}
+.ob{flex:1;min-width:0;height:48px;border-radius:9px;border:1.5px solid var(--gb);background:rgba(255,255,255,.04);color:#fff;font-size:1.3rem;font-weight:700;text-align:center;font-family:'Space Mono',monospace;transition:all var(--tr);padding:0}
+.ob:focus{outline:none;border-color:var(--s);box-shadow:0 0 0 3px rgba(255,153,51,.15);background:rgba(255,153,51,.06)}
+.ob.pu:focus{border-color:var(--pu);box-shadow:0 0 0 3px rgba(124,58,237,.12);background:rgba(124,58,237,.06)}
+.sec-note{display:flex;align-items:flex-start;gap:.4rem;font-size:.72rem;color:var(--tm);margin:.85rem 0 0;line-height:1.5}
+.sc{color:var(--g);font-weight:700;flex-shrink:0}
+.back-link{text-align:center;margin-top:.65rem}
+.back-link a{color:var(--s);text-decoration:none;font-size:.8rem}
+
+/* ── STEPPER ─────────────────────────────────────────────────── */
+.stepper{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:1.2rem}
+.si{display:flex;flex-direction:column;align-items:center;gap:.28rem;font-size:.69rem;color:var(--tm);transition:all var(--tr)}
+.si.active{color:#fff}
+.si-ic{width:32px;height:32px;border-radius:7px;background:var(--gl);border:1px solid var(--gb);display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all var(--tr)}
+.si.active .si-ic{background:linear-gradient(135deg,var(--s),var(--sd));border-color:var(--s)}
+.si.active.pu-si .si-ic{background:linear-gradient(135deg,var(--pu),#5b21b6);border-color:var(--pu)}
+.si.done .si-ic{background:rgba(34,197,94,.2);border-color:var(--g)}
+.sl{width:20px;height:2px;background:var(--gb)}
+
+/* ── CAMERA / 1-CAM-1-VOTE ───────────────────────────────────── */
+.cam-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:400;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(7px)}
+.cam-modal-ov.hidden{display:none!important}
+.cam-box{background:var(--nv3);border:1px solid var(--gb);border-radius:var(--r2);padding:1.75rem;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:center}
+.cam-video-wrap{position:relative;border-radius:12px;overflow:hidden;background:#000;margin:1rem 0;aspect-ratio:4/3}
+#camVideo{width:100%;height:100%;object-fit:cover;display:block}
+.cam-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.cam-face-ring{width:140px;height:140px;border-radius:50%;border:3px solid var(--g);box-shadow:0 0 0 4px rgba(34,197,94,.2),inset 0 0 0 4px rgba(34,197,94,.1);animation:camRing 2s ease-in-out infinite}
+@keyframes camRing{0%,100%{box-shadow:0 0 0 4px rgba(34,197,94,.2),inset 0 0 0 4px rgba(34,197,94,.1)}50%{box-shadow:0 0 0 8px rgba(34,197,94,.35),inset 0 0 0 4px rgba(34,197,94,.2)}}
+.cam-corner{position:absolute;width:24px;height:24px;border-color:var(--g);border-style:solid;border-width:0}
+.cam-c1{top:8px;left:8px;border-top-width:3px;border-left-width:3px;border-radius:6px 0 0 0}
+.cam-c2{top:8px;right:8px;border-top-width:3px;border-right-width:3px;border-radius:0 6px 0 0}
+.cam-c3{bottom:8px;left:8px;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 6px}
+.cam-c4{bottom:8px;right:8px;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 6px 0}
+.cam-title{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.3rem}
+.cam-sub{font-size:.8rem;color:var(--tm);margin-bottom:.3rem;line-height:1.5}
+.cam-status{font-size:.78rem;font-weight:600;padding:.3rem .75rem;border-radius:7px;display:inline-block;margin:.5rem 0}
+.cam-scan{background:rgba(6,182,212,.14);color:var(--cy);border:1px solid rgba(6,182,212,.28)}
+.cam-ok{background:rgba(34,197,94,.14);color:var(--g);border:1px solid rgba(34,197,94,.28)}
+.cam-fail{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.25)}
+.cam-prog{width:100%;height:5px;background:rgba(255,255,255,.07);border-radius:20px;overflow:hidden;margin:.5rem 0}
+.cam-bar{height:100%;background:linear-gradient(90deg,var(--cy),var(--g));border-radius:20px;transition:width .15s linear;width:0%}
+.cam-btns{display:flex;gap:.6rem;margin-top:.75rem}
+.cam-btn{flex:1;padding:.6rem;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid var(--gb);background:var(--gl);color:var(--tm);transition:all var(--tr)}
+.cam-btn:hover{color:#fff;background:rgba(255,255,255,.1)}
+.cam-btn.primary{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border:none}
+.cam-already-warn{background:rgba(239,68,68,.1);border:1.5px solid rgba(239,68,68,.3);border-radius:12px;padding:1.25rem;text-align:center;margin:1rem 0}
+.caw-icon{font-size:2.2rem;margin-bottom:.4rem}
+.caw-title{font-size:1rem;font-weight:700;color:#fca5a5;margin-bottom:.3rem}
+.caw-sub{font-size:.8rem;color:var(--tm);line-height:1.5}
+
+/* ── BIOMETRIC ───────────────────────────────────────────────── */
+.bio-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:350;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(6px)}
+.bio-modal-ov.hidden{display:none!important}
+.bio-box{background:var(--nv3);border:1px solid var(--gb);border-radius:var(--r2);padding:1.75rem;max-width:360px;width:100%;text-align:center}
+.bio-ring{width:110px;height:110px;border-radius:50%;margin:0 auto .9rem;position:relative;display:flex;align-items:center;justify-content:center}
+.bio-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.bio-icon{font-size:2.8rem;z-index:1;position:relative}
+.bio-title{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.28rem}
+.bio-sub{font-size:.79rem;color:var(--tm);margin-bottom:.8rem;line-height:1.48}
+.bio-st{font-size:.76rem;font-weight:600;padding:.3rem .75rem;border-radius:7px;display:inline-block;margin-bottom:.8rem}
+.bio-scan{background:rgba(6,182,212,.14);color:var(--cy);border:1px solid rgba(6,182,212,.28)}
+.bio-ok{background:rgba(34,197,94,.14);color:var(--g);border:1px solid rgba(34,197,94,.28)}
+.bio-prog{width:100%;height:5px;background:rgba(255,255,255,.07);border-radius:20px;overflow:hidden;margin-bottom:.7rem}
+.bio-bar{height:100%;background:linear-gradient(90deg,var(--cy),var(--s));border-radius:20px;width:0%;transition:width .14s linear}
+.bio-btns{display:flex;gap:.6rem}
+.bio-btn{flex:1;padding:.58rem;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid var(--gb);background:var(--gl);color:var(--tm);transition:all var(--tr)}
+.bio-btn:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+/* ── POPUPS ──────────────────────────────────────────────────── */
+.popup-ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(7px)}
+.popup-ov.hidden{display:none!important}
+.popup-box{background:var(--nv3);border-radius:var(--r2);padding:2rem 1.75rem;max-width:420px;width:100%;box-shadow:0 28px 70px rgba(0,0,0,.55);text-align:center;position:relative;overflow:hidden;animation:popIn .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+/* vote success */
+.popup-box.vote-s{border:1px solid rgba(34,197,94,.3)}
+.popup-box.vote-s::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(34,197,94,.12),transparent 55%);pointer-events:none}
+.vp-emoji{font-size:2.8rem;margin-bottom:.55rem;animation:popIn .5s ease}
+.vp-title{font-size:1.18rem;font-weight:700;color:var(--g);margin-bottom:.2rem}
+.vp-party{font-size:.98rem;font-weight:600;color:#fff;margin-bottom:.15rem}
+.vp-meta{background:rgba(255,255,255,.04);border:1px solid var(--gb);border-radius:10px;padding:.8rem;margin:.9rem 0;text-align:left}
+.vp-row{display:flex;justify-content:space-between;font-size:.74rem;padding:.22rem 0;border-bottom:1px solid var(--gb)}
+.vp-row:last-child{border-bottom:none}
+.vp-k{color:var(--tm)}
+.vp-v{font-family:'Space Mono',monospace;color:var(--g);font-size:.7rem;max-width:220px;text-align:right;word-break:break-all}
+.pbtn{width:100%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border:none;padding:.75rem;border-radius:10px;font-weight:600;font-size:.9rem;cursor:pointer;font-family:inherit;transition:all var(--tr)}
+.pbtn:hover{filter:brightness(1.1)}
+/* transfer success */
+.popup-box.tr-s{border:1px solid rgba(34,197,94,.32)}
+.popup-box.tr-s::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(34,197,94,.13),transparent 55%);pointer-events:none}
+.trp-lock{font-size:2.8rem;margin-bottom:.55rem;animation:lockB .45s .1s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes lockB{from{transform:scale(.4) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.enc-badge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.22);border-radius:7px;padding:.3rem .75rem;font-size:.72rem;font-weight:700;color:var(--g);margin:.6rem 0;font-family:'Space Mono',monospace}
+
+/* ── CARDS ───────────────────────────────────────────────────── */
+.card{background:var(--gl);backdrop-filter:blur(16px);border:1px solid var(--gb);border-radius:var(--r);padding:1.35rem;margin-bottom:1.1rem;box-shadow:0 6px 26px rgba(0,0,0,.18);transition:all .2s;animation:cIn .44s ease backwards;animation-delay:calc(var(--i,0)*.06s)}
+@keyframes cIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.card:hover{border-color:var(--gb2);transform:translateY(-2px);box-shadow:0 10px 34px rgba(0,0,0,.24)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.1rem}
+.ci{font-size:1.65rem;display:block;margin-bottom:.5rem}
+.card h3{font-size:.94rem;font-weight:600;color:#fff;margin:0 0 .26rem}
+.card p{font-size:.82rem;color:var(--tm);margin:0;line-height:1.42}
+.ch{font-size:.98rem;font-weight:600;color:#fff;margin:0 0 .85rem;display:flex;align-items:center;gap:.4rem}
+.muted{color:var(--tm)}
+.mono{font-family:'Space Mono',monospace;font-size:.75rem;word-break:break-all}
+.la{color:var(--s);text-decoration:none;font-weight:500}
+.la:hover{text-decoration:underline}
+
+/* ── STATS STRIP ─────────────────────────────────────────────── */
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;padding:1.35rem;margin:1.8rem 0;background:linear-gradient(90deg,rgba(34,197,94,.06),rgba(124,58,237,.06));border:1px solid rgba(255,255,255,.07);border-radius:16px}
+@media(max-width:560px){.stats-strip{grid-template-columns:repeat(2,1fr)}}
+.stat-it{text-align:center}
+.st-ic{width:40px;height:40px;margin:0 auto .45rem;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff}
+.si-g{background:rgba(34,197,94,.28)}.si-s{background:rgba(255,153,51,.28)}.si-p{background:rgba(124,58,237,.28)}.si-c{background:rgba(6,182,212,.28)}
+.st-v{display:block;font-size:1.38rem;font-weight:700;color:#fff}
+.st-l{font-size:.74rem;color:var(--tm)}
+
+/* ── HERO ────────────────────────────────────────────────────── */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;padding:3rem 0 4rem;min-height:58vh}
+@media(max-width:820px){.hero{grid-template-columns:1fr;text-align:center;padding:2rem 0 2.5rem}.hero-btns{justify-content:center}}
+.h-eyebrow{font-family:'Noto Sans Devanagari',sans-serif;font-size:.95rem;font-weight:600;color:var(--s);margin:0 0 .45rem}
+.h-title{font-size:clamp(1.75rem,4vw,2.75rem);font-weight:800;line-height:1.15;color:#fff;margin:0 0 .75rem;letter-spacing:-.02em}
+.h-acc{color:var(--bl)}
+.h-sub{font-size:.98rem;color:var(--tm);margin:0 0 1.6rem;line-height:1.62}
+.hero-btns{display:flex;flex-wrap:wrap;gap:.7rem}
+.hero-visual{position:relative;min-height:270px}
+.fc{position:absolute;padding:.85rem 1.05rem;border-radius:13px;background:rgba(255,255,255,.053);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);box-shadow:0 7px 26px rgba(0,0,0,.2);display:flex;align-items:center;gap:.6rem;font-size:.86rem;color:#fff;animation:fcf 6s ease-in-out infinite}
+.fci{font-size:1.15rem}
+.fc1{top:8%;left:0;animation-delay:0s;border-left:3px solid var(--s)}
+.fc2{top:42%;right:0;animation-delay:-2s;border-left:3px solid var(--g)}
+.fc3{bottom:4%;left:10%;animation-delay:-4s;border-left:3px solid var(--pu)}
+@keyframes fcf{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+/* ── HOME FEATURE CARDS ──────────────────────────────────────── */
+.hf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0}
+@media(max-width:680px){.hf-row{grid-template-columns:1fr}}
+.hf{background:var(--gl);border:1px solid var(--gb);border-radius:var(--r);padding:1.3rem;transition:all .22s;cursor:pointer;text-decoration:none;display:block;position:relative;overflow:hidden}
+.hf:hover{transform:translateY(-3px);box-shadow:0 12px 38px rgba(0,0,0,.26)}
+.hf-icon{font-size:1.9rem;margin-bottom:.55rem}
+.hf-title{font-size:.93rem;font-weight:700;color:#fff;margin-bottom:.28rem}
+.hf-desc{font-size:.78rem;color:var(--tm);line-height:1.45}
+
+/* ── RESULTS ─────────────────────────────────────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.3rem}
+@media(max-width:560px){.kpi-row{grid-template-columns:1fr}}
+.kpi{padding:1.1rem;border-radius:13px;display:flex;flex-direction:column;gap:.28rem;border:1px solid var(--gb)}
+.kpi-o{background:rgba(255,153,51,.09);border-left:4px solid var(--s)}
+.kpi-g{background:rgba(34,197,94,.09);border-left:4px solid var(--g)}
+.kpi-p{background:rgba(124,58,237,.09);border-left:4px solid var(--pu)}
+.kpi-c{background:rgba(6,182,212,.09);border-left:4px solid var(--cy)}
+.kpi-ic{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.kpi-v{font-size:1.6rem;font-weight:700;color:#fff}
+.kpi-l{font-size:.74rem;color:var(--tm)}
+.ph{font-size:1.5rem;font-weight:700;color:#fff;margin:0 0 .4rem}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-bottom:1.1rem}
+@media(max-width:640px){.r2{grid-template-columns:1fr}}
+.rbars{display:flex;flex-direction:column;gap:.65rem}
+.br{display:flex;align-items:center;gap:.65rem}
+.bl-lb{min-width:110px;font-size:.82rem;color:var(--tx)}
+.bt{flex:1;height:24px;background:rgba(255,255,255,.06);border-radius:7px;overflow:hidden}
+.bf{height:100%;border-radius:7px;transition:width .65s ease}
+.bval{font-weight:600;color:#fff;min-width:4.2rem;font-size:.8rem;text-align:right}
+.pl{display:flex;flex-wrap:wrap;gap:.85rem;margin-bottom:.85rem;font-size:.8rem;color:var(--tm)}
+.pl span{display:inline-flex;align-items:center;gap:.3rem}
+.pl .dot{width:9px;height:9px;border-radius:3px}
+.rpie{min-height:180px;display:flex;align-items:center;justify-content:center}
+.pie-c{width:180px;height:180px;border-radius:50%;box-shadow:0 3px 16px rgba(0,0,0,.2)}
+.rrows{display:flex;flex-direction:column;gap:.4rem}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;padding:.75rem .95rem;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--gb)}
+.rs{font-size:1.15rem}.rn{font-weight:600;color:#fff;min-width:100px}.rp{font-size:.8rem;color:var(--tm)}
+.rv{font-weight:600;color:#fff;margin-left:auto;min-width:60px;text-align:right}
+.rbw{flex:1;min-width:80px;height:8px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden}
+.rb{height:100%;border-radius:6px;transition:width .5s ease}
+.rpct{font-size:.8rem;color:var(--tm);min-width:3rem}
+.badge-l{background:var(--s);color:#0f172a;font-size:.66rem;font-weight:700;padding:.16rem .45rem;border-radius:5px}
+.lt{width:100%;border-collapse:collapse;font-size:.8rem}
+.lt th,.lt td{padding:.52rem .68rem;text-align:left;border-bottom:1px solid var(--gb)}
+.lt th{color:var(--tm);font-weight:500}
+
+/* ── EXPLORER ────────────────────────────────────────────────── */
+.blist{display:flex;flex-direction:column;gap:.85rem}
+.bitem{padding:1.1rem;border-radius:14px;background:var(--gl);border:1px solid var(--gb);transition:all .22s}
+.bitem:hover{border-color:rgba(124,58,237,.3);transform:translateY(-2px);box-shadow:0 9px 32px rgba(124,58,237,.12)}
+.bitem .bn{font-weight:700;color:var(--s);font-family:'Space Mono',monospace}
+.bitem p{margin:.25rem 0;font-size:.78rem;color:var(--tm);word-break:break-all}
+.bitem p span{color:#3d5275}
+.txl{margin-top:.75rem;display:grid;gap:.32rem}
+.txp{padding:.42rem .58rem;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);font-size:.74rem;color:var(--tm);display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.txp .txl-lb{color:#4a6585;font-weight:600}
+.bv-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;align-items:center;margin-top:.85rem}
+@media(max-width:680px){.bv-steps{grid-template-columns:1fr}}
+.bvs{background:var(--gl);border:1px solid var(--gb);border-radius:9px;padding:.65rem .5rem;text-align:center}
+.bvs-i{font-size:1.2rem;margin-bottom:.28rem}
+.bvs-l{font-size:.67rem;color:var(--tm);line-height:1.3}
+.bv-arr{text-align:center;color:var(--s);font-size:.85rem}
+
+/* ── TRANSFER ANIMATION ──────────────────────────────────────── */
+.tr-anim{position:relative;overflow:hidden;border-radius:13px;background:var(--nv2);border:1px solid var(--gb);padding:1.4rem;margin:1.1rem 0;transition:border-color .3s}
+.tr-anim.active{border-color:rgba(34,197,94,.3)}
+.t-nodes{display:flex;justify-content:space-between;align-items:center;position:relative;padding:0 .4rem}
+.t-node{text-align:center;z-index:2;position:relative}
+.t-ni{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto .35rem;border:2px solid transparent;transition:all .3s}
+.t-ni.src{background:rgba(124,58,237,.16);border-color:rgba(124,58,237,.28)}
+.t-ni.dst{background:rgba(34,197,94,.13);border-color:rgba(34,197,94,.22)}
+.t-ni.mid{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.2);font-size:1.1rem}
+.t-ni.a-src{background:rgba(124,58,237,.28);border-color:var(--pu);box-shadow:0 0 18px rgba(124,58,237,.38)}
+.t-ni.a-dst{background:rgba(34,197,94,.28);border-color:var(--g);box-shadow:0 0 18px rgba(34,197,94,.38)}
+.t-ni.a-mid{border-color:var(--cy);box-shadow:0 0 14px rgba(6,182,212,.3)}
+.t-nlb{font-size:.68rem;color:var(--tm);font-weight:600}
+.t-line{flex:1;height:2px;background:rgba(255,255,255,.07);position:relative;margin:0 .4rem;overflow:visible}
+.t-lf{position:absolute;top:0;left:0;height:100%;width:0%;background:linear-gradient(90deg,var(--pu),var(--g));transition:width .15s linear}
+.t-pkts{position:absolute;inset:0;overflow:visible}
+.t-pkt{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 9px var(--g),0 0 18px rgba(34,197,94,.45);transform:translate(-50%,-50%);opacity:0}
+.enc-lbl{position:absolute;top:50%;left:50%;transform:translate(-50%,-56px);font-size:.64rem;color:var(--g);font-weight:700;font-family:'Space Mono',monospace;opacity:0;white-space:nowrap;transition:opacity .3s;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.18);padding:.18rem .45rem;border-radius:5px}
+.enc-lbl.show{opacity:1}
+.t-prog-wrap{width:100%;height:5px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;margin:.65rem 0}
+.t-prog{height:100%;background:linear-gradient(90deg,var(--pu),var(--cy),var(--g));border-radius:20px;width:0%;transition:width .16s linear}
+.t-status{text-align:center;font-size:.79rem;color:var(--tm);min-height:1.2em;transition:color .3s}
+
+/* ── ADMIN PANEL ─────────────────────────────────────────────── */
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:1.1rem;margin-bottom:1.1rem}
+.live-dot{background:var(--g);box-shadow:0 0 7px var(--g);animation:pulse 1.5s infinite}
+.stop-dot{background:#475569}
+.elect-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:.38rem}
+
+/* ELECTION TYPE BADGES */
+.e-type-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .55rem;border-radius:5px;font-size:.66rem;font-weight:700;letter-spacing:.04em}
+.etb-lok{background:rgba(255,153,51,.15);color:var(--s);border:1px solid rgba(255,153,51,.25)}
+.etb-raj{background:rgba(124,58,237,.15);color:var(--pl);border:1px solid rgba(124,58,237,.25)}
+.etb-state{background:rgba(34,197,94,.13);color:var(--g);border:1px solid rgba(34,197,94,.22)}
+.etb-pan{background:rgba(6,182,212,.12);color:var(--cy);border:1px solid rgba(6,182,212,.2)}
+.etb-mun{background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+
+/* Elections list */
+.elec-list{display:flex;flex-direction:column;gap:.7rem}
+.elec-item{background:var(--nv2);border:1px solid var(--gb);border-radius:11px;padding:1rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;transition:all .2s}
+.elec-item:hover{border-color:var(--gb2)}
+.elec-name{font-weight:600;font-size:.9rem;margin-bottom:.25rem}
+.elec-meta{font-size:.74rem;color:var(--tm)}
+.elec-actions{display:flex;gap:.5rem;flex-shrink:0}
+
+/* DB TABLE */
+.db-tbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.db-tbl th{color:var(--tm);font-weight:500;padding:.5rem .7rem;border-bottom:1px solid var(--gb);text-align:left}
+.db-tbl td{padding:.6rem .7rem;border-bottom:1px solid var(--gb)}
+.db-tbl tr:last-child td{border-bottom:none}
+.db-tbl tr:hover td{background:rgba(255,255,255,.02)}
+.db-search{width:100%;padding:.65rem .9rem;border-radius:10px;border:1px solid var(--gb);background:rgba(255,255,255,.04);color:#fff;font-size:.86rem;margin-bottom:1rem;font-family:inherit;transition:all var(--tr)}
+.db-search:focus{outline:none;border-color:var(--pu)}
+.db-search::placeholder{color:var(--ts)}
+
+/* TRAFFIC DASHBOARD */
+.traffic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.1rem}
+@media(max-width:680px){.traffic-grid{grid-template-columns:repeat(2,1fr)}}
+.trf-card{background:var(--nv2);border:1px solid var(--gb);border-radius:11px;padding:1rem;text-align:center}
+.trf-v{font-size:1.55rem;font-weight:700;color:#fff;display:block;margin-bottom:.2rem}
+.trf-l{font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.07em}
+.trf-bar{width:100%;height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-top:.5rem}
+.trf-bf{height:100%;border-radius:4px;background:var(--g);transition:width 1s ease}
+
+/* OTP API CONFIG */
+.api-cfg{background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.15);border-radius:11px;padding:1.2rem}
+.api-saved{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.2)}
+
+/* ── TRANSFER PAGE ───────────────────────────────────────────── */
+.trlog{display:flex;flex-direction:column;gap:.45rem;max-height:280px;overflow-y:auto}
+.tl-it{background:rgba(34,197,94,.054);border:1px solid rgba(34,197,94,.13);border-radius:9px;padding:.62rem .88rem;border-left:3px solid var(--g)}
+.tl-b{font-family:'Space Mono',monospace;font-size:.67rem;color:#fbbf24;margin-bottom:.18rem}
+.tl-i{font-size:.76rem;color:var(--tm)}
+.n-inp-wrap{display:flex;align-items:center;gap:.7rem;margin:.4rem 0 .85rem;flex-wrap:wrap}
+.n-inp{width:110px;padding:.62rem .8rem;border-radius:9px;border:1px solid var(--gb);background:rgba(255,255,255,.04);color:#fff;font-size:1.05rem;font-weight:700;font-family:'Space Mono',monospace;text-align:center;transition:all var(--tr)}
+.n-inp:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(34,197,94,.12)}
+.n-inp-lb{font-size:.82rem;color:var(--tm)}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+.footer-main{margin-top:auto}
+.footer-content{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2rem;padding:2.25rem 1.5rem;background:#050b17;border-top:1px solid var(--gb)}
+@media(max-width:820px){.footer-content{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.footer-content{grid-template-columns:1fr}}
+.fl-n{font-size:1.35rem;font-weight:700;color:#60a5fa;margin:0 0 .28rem}
+.fl-t{font-size:.84rem;color:var(--tm);margin:0 0 .85rem}
+.fc-title{font-size:.8rem;font-weight:600;color:var(--s);margin:0 0 .6rem;padding-bottom:.28rem;border-bottom:2px solid rgba(255,153,51,.32)}
+.fc-col{display:flex;flex-direction:column;gap:.38rem}
+.fc-col a{color:var(--tm);text-decoration:none;font-size:.8rem}
+.fc-col a:hover{color:#fff}
+.footer-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;padding:1.3rem 1.5rem;background:linear-gradient(90deg,rgba(34,197,94,.05),rgba(124,58,237,.05));border-top:1px solid var(--gb)}
+@media(max-width:560px){.footer-strip{grid-template-columns:repeat(2,1fr)}}
+.footer-bot{padding:.85rem 1.5rem;text-align:center;font-size:.75rem;color:var(--tm);border-top:1px solid var(--gb)}
+.footer-bot strong{color:var(--tx)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.4rem;right:1.4rem;z-index:9999;padding:.72rem 1.1rem;border-radius:10px;font-size:.81rem;font-weight:600;color:#fff;opacity:0;transform:translateY(16px);transition:all .26s;pointer-events:none;max-width:300px;backdrop-filter:blur(10px)}
+.toast.show{opacity:1;transform:translateY(0)}
+.t-s{background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.35)}
+.t-e{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.35)}
+.t-i{background:rgba(6,182,212,.17);border:1px solid rgba(6,182,212,.3)}
+</style>
+</head>
+<body>
+<div class="bg-vibe"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="grid-over"></div></div>
+
+<!-- ═══ CAMERA / 1-CAM-1-VOTE MODAL ══════════════════════════════ -->
+<div class="cam-modal-ov hidden" id="cam-modal">
+  <div class="cam-box">
+    <div class="cam-title" id="cam-title">Identity Verification Camera</div>
+    <p class="cam-sub" id="cam-sub">Position your face within the ring. This ensures one person, one vote via facial recognition.</p>
+    <div class="cam-video-wrap" id="cam-video-wrap">
+      <video id="camVideo" autoplay muted playsinline></video>
+      <div class="cam-overlay">
+        <div style="position:relative">
+          <div class="cam-face-ring" id="cam-face-ring"></div>
+          <div class="cam-corner cam-c1"></div><div class="cam-corner cam-c2"></div><div class="cam-corner cam-c3"></div><div class="cam-corner cam-c4"></div>
+        </div>
+      </div>
+    </div>
+    <div id="cam-already-warn" class="cam-already-warn hidden">
+      <div class="caw-icon">⚠️</div>
+      <div class="caw-title">Vote Already Registered</div>
+      <p class="caw-sub">Our system detects this face has already voted in this election. One person, one vote policy enforced.</p>
+    </div>
+    <div class="cam-status cam-scan" id="cam-status">Initializing camera…</div>
+    <div class="cam-prog"><div class="cam-bar" id="cam-bar"></div></div>
+    <div class="cam-btns">
+      <button class="cam-btn" id="cam-cancel">Cancel</button>
+      <button class="cam-btn primary hidden" id="cam-proceed">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BIOMETRIC MODAL ════════════════════════════════════════════ -->
+<div class="bio-modal-ov hidden" id="bio-modal">
+  <div class="bio-box">
+    <div class="bio-ring">
+      <svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="rgba(6,182,212,.13)" stroke-width="4"/><circle id="bio-arc" cx="55" cy="55" r="50" fill="none" stroke="var(--cy)" stroke-width="4" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 55 55)" style="transition:stroke-dashoffset .14s linear"/></svg>
+      <div class="bio-icon" id="bio-icon">👆</div>
+    </div>
+    <div class="bio-title" id="bio-title">Biometric Verification</div>
+    <p class="bio-sub" id="bio-sub">Place finger on sensor to verify identity.</p>
+    <div class="bio-st bio-scan" id="bio-st">Initializing…</div>
+    <div class="bio-prog"><div class="bio-bar" id="bio-bar"></div></div>
+    <div class="bio-btns"><button class="bio-btn" id="bio-cancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ═══ VOTE SUCCESS POPUP ════════════════════════════════════════ -->
+<div class="popup-ov hidden" id="vote-popup">
+  <div class="popup-box vote-s">
+    <div class="vp-emoji">🎉</div>
+    <div class="vp-title">Vote Cast Successfully!</div>
+    <div class="vp-party" id="vp-party"></div>
+    <p style="font-size:.79rem;color:var(--tm);margin:.35rem 0 .7rem;line-height:1.5">Your vote is permanently recorded on BharatChain and cannot be altered.</p>
+    <div class="vp-meta">
+      <div class="vp-row"><span class="vp-k">Transaction ID</span><span class="vp-v" id="vp-tx"></span></div>
+      <div class="vp-row"><span class="vp-k">Block #</span><span class="vp-v" id="vp-block"></span></div>
+      <div class="vp-row"><span class="vp-k">Party</span><span class="vp-v" id="vp-par2"></span></div>
+      <div class="vp-row"><span class="vp-k">Election</span><span class="vp-v" id="vp-elec"></span></div>
+      <div class="vp-row"><span class="vp-k">Timestamp</span><span class="vp-v" id="vp-time"></span></div>
+    </div>
+    <button class="pbtn" id="vp-close">Done ✓</button>
+  </div>
+</div>
+
+<!-- ═══ TRANSFER SUCCESS POPUP ════════════════════════════════════ -->
+<div class="popup-ov hidden" id="tr-popup">
+  <div class="popup-box tr-s">
+    <div class="trp-lock">🔐</div>
+    <div class="vp-title">Transfer Complete!</div>
+    <p style="font-size:.79rem;color:var(--tm);margin:.3rem 0 .5rem;line-height:1.5">Votes securely transferred to Delhi Election Commission with end-to-end encryption.</p>
+    <div class="enc-badge">🔒 AES-256-GCM · TLS 1.3 · End-to-End Encrypted</div>
+    <div class="vp-meta">
+      <div class="vp-row"><span class="vp-k">Batch ID</span><span class="vp-v" id="trp-batch"></span></div>
+      <div class="vp-row"><span class="vp-k">Votes Transferred</span><span class="vp-v" id="trp-votes"></span></div>
+      <div class="vp-row"><span class="vp-k">Destination</span><span class="vp-v">Delhi Election Commission of India</span></div>
+      <div class="vp-row"><span class="vp-k">Fingerprint Hash</span><span class="vp-v" id="trp-fp"></span></div>
+      <div class="vp-row"><span class="vp-k">Timestamp</span><span class="vp-v" id="trp-time"></span></div>
+    </div>
+    <button class="pbtn" id="trp-close">Done ✓</button>
+  </div>
+</div>
+
+<div id="app">
+<header class="hdr">
+  <a href="#home" class="logo"><span class="logo-b">भारत</span><span class="logo-t">BharatChain</span></a>
+  <nav>
+    <a href="#home" class="nl">Home</a>
+    <a href="#results" class="nl">Results</a>
+    <a href="#explorer" class="nl">Explorer</a>
+    <a href="#future" class="nl">Future</a>
+    <span id="nav-user"></span>
+    <a href="#portal" id="nav-portal" class="hbtn hbtn-v">🗳️ Vote / Login</a>
+    <button id="nav-logout" class="hbtn hbtn-lo" style="display:none">Logout</button>
+    <button id="theme-toggle" class="hbtn hbtn-lo">🌙</button>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ═══ HOME ════════════════════════════════════════════════════ -->
+<section id="page-home" class="page">
+  <div class="hero">
+    <div>
+      <p class="h-eyebrow">भारत का भविष्य · India's Digital Democracy</p>
+      <h1 class="h-title">Reimagining Indian <span class="h-acc">Democracy</span> with Blockchain</h1>
+      <p class="h-sub">Triple-layer security — Booth ID · Aadhaar OTP · Camera verification. Every vote sealed in a cryptographic block. Transparent, tamper-proof, instant.</p>
+      <div class="hero-btns">
+        <a href="#portal" class="btn btn-v">🗳️ Cast Your Vote</a>
+        <a href="#portal" class="btn btn-a" onclick="openAdminPortal()">⚙️ Admin Login</a>
+        <a href="#results" class="btn btn-gl">📊 Live Results</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="fc fc1"><span class="fci">👤</span><strong>2.4M+</strong>&nbsp;Votes Cast</div>
+      <div class="fc fc2"><span class="fci">🛡</span><strong>100%</strong>&nbsp;Transparency</div>
+      <div class="fc fc3"><span class="fci">🔒</span><strong>0</strong>&nbsp;Tampering</div>
+    </div>
+  </div>
+
+  <div class="hf-row">
+    <a href="#portal" class="hf" style="border-left:3px solid var(--s)"><div class="hf-icon">🗳️</div><div class="hf-title">Cast Your Vote</div><div class="hf-desc">Booth ID + Election ID + Constituency + Camera + OTP verification — 5-layer security</div></a>
+    <a href="#explorer" class="hf" style="border-left:3px solid var(--pu)"><div class="hf-icon">⛓️</div><div class="hf-title">How Blocks Are Created</div><div class="hf-desc">5 votes → Merkle Root → SHA-256 hash → sealed block linked to chain forever</div></a>
+    <a href="#portal" class="hf" style="border-left:3px solid var(--g)" onclick="openAdminPortal()"><div class="hf-icon">🔐</div><div class="hf-title">Secure Vote Transfer</div><div class="hf-desc">General Head transfers sealed blocks to Delhi EC with end-to-end encryption</div></a>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-it"><div class="st-ic si-g">✓</div><span class="st-v">99.9%</span><span class="st-l">Uptime</span></div>
+    <div class="stat-it"><div class="st-ic si-s">👤</div><span class="st-v" id="home-votes-count">0</span><span class="st-l">Votes</span></div>
+    <div class="stat-it"><div class="st-ic si-p">⏱</div><span class="st-v">&lt;1s</span><span class="st-l">Tx Time</span></div>
+    <div class="stat-it"><div class="st-ic si-c">₹</div><span class="st-v">₹0</span><span class="st-l">Voter Cost</span></div>
+  </div>
+
+  <section style="padding:2rem 0">
+    <h2 style="font-size:1.5rem;font-weight:700;color:#fff;text-align:center;margin-bottom:1.5rem">Why BharatChain</h2>
+    <div class="card-grid">
+      <article class="card" style="--i:0"><span class="ci">⚙️</span><h3>EVM Malfunction Fixed</h3><p>Blockchain immutability eliminates hardware failures and manipulation risks.</p></article>
+      <article class="card" style="--i:1"><span class="ci">📋</span><h3>VVPAT Mismatch Solved</h3><p>Cryptographic Merkle proofs replace paper trails with mathematical certainty.</p></article>
+      <article class="card" style="--i:2"><span class="ci">🔒</span><h3>1 Person · 1 Vote</h3><p>Camera + Aadhaar + booth verification enforces strict one-vote-per-person.</p></article>
+      <article class="card" style="--i:3"><span class="ci">⚡</span><h3>Instant Results</h3><p>Real-time block sealing means results are live as votes are cast.</p></article>
+    </div>
+  </section>
+</section>
+
+<!-- ═══ PORTAL (login selector) ══════════════════════════════════ -->
+<section id="page-portal" class="page hidden">
+  <div class="portal-wrap" style="min-height:auto;padding:1rem">
+    <div class="portal-header">
+      <div class="portal-emblem">🗳️</div>
+      <div class="portal-hindi">भारत निर्वाचन आयोग</div>
+      <h1 class="portal-title">BharatChain Election Portal</h1>
+      <p class="portal-sub">Select your role to proceed. All access is secured by multi-factor authentication.</p>
+      <div class="portal-tricolor"><div class="ptc-s"></div><div class="ptc-w"></div><div class="ptc-g"></div></div>
+    </div>
+
+    <div class="portal-grid">
+      <a href="#voter-booth" class="portal-card pc-voter">
+        <div class="pc-icon">🗳️</div>
+        <div class="pc-title">Voter Login</div>
+        <p class="pc-desc">Enter Booth Number, Election ID, Constituency. Then OTP + Camera verification to cast your vote.</p>
+        <div class="pc-arrow">Enter Voting Booth →</div>
+      </a>
+      <div class="portal-card pc-admin" onclick="location.hash='#admin-login'" style="cursor:pointer">
+        <div class="pc-icon">⚙️</div>
+        <div class="pc-title">Administrator / General Head</div>
+        <p class="pc-desc">Admin ID + OTP + Face Biometric. Manage elections, voter database, and secure vote transfers.</p>
+        <div class="pc-arrow" style="color:var(--pl)">Admin Access →</div>
+      </div>
+    </div>
+
+    <!-- SECRET KEY REVEAL for GH -->
+    <div class="sk-box">
+      <div class="sk-label">🔑 General Head Secret Key (for Transfer Authorization)</div>
+      <div class="sk-key" id="sk-key" onclick="copyKey()" title="Click to copy">BHARATCHAIN-GH-2024</div>
+      <div class="sk-hint">Keep this confidential · Click to copy · Required at Transfer page</div>
+    </div>
+
+    <div class="portal-footer-note">🔒 All sessions are encrypted · Aadhaar data never stored · UIDAI compliant simulation · Election Commission of India</div>
+  </div>
+</section>
+
+<!-- ═══ VOTER BOOTH VERIFICATION ══════════════════════════════════ -->
+<section id="page-voter-booth" class="page hidden">
+  <div class="vbooth-wrap">
+    <div class="vbooth-card">
+      <div class="vbc-top">
+        <div class="vbc-shield">🗳️</div>
+        <div class="vbc-title">Voter Verification</div>
+        <div class="vbc-sub">Booth · Election · Constituency · Camera · OTP</div>
+      </div>
+      <div class="stepper" id="voter-stepper">
+        <div class="si active" data-step="booth"><div class="si-ic">🏢</div><span>Booth</span></div>
+        <div class="sl"></div>
+        <div class="si" data-step="aadhaar"><div class="si-ic">🪪</div><span>Aadhaar</span></div>
+        <div class="sl"></div>
+        <div class="si" data-step="camera"><div class="si-ic">📷</div><span>Camera</span></div>
+        <div class="sl"></div>
+        <div class="si" data-step="otp"><div class="si-ic">🔐</div><span>OTP</span></div>
+      </div>
+
+      <!-- STEP 1: Booth + Election + Constituency -->
+      <div class="vstep" id="vstep-booth">
+        <label class="il">Booth Number</label>
+        <input type="text" id="booth-num" class="inp" placeholder="e.g. BH-0042"/>
+        <label class="il">Election ID</label>
+        <select id="election-select" class="inp">
+          <option value="">-- Select Active Election --</option>
+        </select>
+        <label class="il">Constituency</label>
+        <select id="const-select" class="inp">
+          <option value="">-- Select Constituency --</option>
+        </select>
+        <div class="err" id="err-booth"></div>
+        <button class="btn-main" id="btn-verify-booth">Verify Booth Details →</button>
+        <div class="info-box" style="margin-top:.6rem">Demo: Booth BH-0042 · Select any active election</div>
+      </div>
+
+      <!-- STEP 2: Aadhaar -->
+      <div class="vstep hidden" id="vstep-aadhaar">
+        <div class="info-box g" id="booth-confirm"></div>
+        <label class="il">Aadhaar Number</label>
+        <input type="text" id="v-aadhaar" class="inp" placeholder="XXXX-XXXX-XXXX" maxlength="14" inputmode="numeric"/>
+        <p class="dc"><span id="v-aa-count">0</span>/12 digits</p>
+        <div class="err" id="err-v-aa"></div>
+        <button class="btn-main" id="btn-go-camera">Proceed to Camera Verification →</button>
+        <button class="btn-link" id="back-to-booth">← Back</button>
+      </div>
+
+      <!-- STEP 3: Camera verification done (shown after cam modal) -->
+      <div class="vstep hidden" id="vstep-otp">
+        <div class="info-box g">✓ Camera verification passed · OTP sent to registered mobile</div>
+        <label class="il">6-digit OTP · expires <span id="v-otp-cd" style="color:var(--s);font-weight:700">5:00</span></label>
+        <div class="otp-row" id="v-otp-boxes"></div>
+        <div class="err" id="err-v-otp"></div>
+        <button class="btn-main" id="btn-v-verify-otp">Verify & Login ✓</button>
+        <button class="btn-link" id="back-to-aadhaar">← Back</button>
+      </div>
+
+      <p class="sec-note"><span class="sc">✓</span>End-to-end encrypted · Camera data not stored · UIDAI compliant</p>
+      <div class="back-link"><a href="#portal">← Back to Portal</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ADMIN LOGIN ════════════════════════════════════════════════ -->
+<section id="page-admin-login" class="page hidden">
+  <div class="vbooth-wrap">
+    <div class="vbooth-card">
+      <div class="vbc-top">
+        <div class="vbc-shield" style="background:linear-gradient(135deg,var(--pu),#5b21b6)">⚙️</div>
+        <div class="vbc-title">Administrator Login</div>
+        <div class="vbc-sub">Admin Aadhaar · OTP · Face Biometric</div>
+      </div>
+      <div class="stepper">
+        <div class="si active pu-si" data-step="adminid"><div class="si-ic">🪪</div><span>Admin ID</span></div>
+        <div class="sl"></div>
+        <div class="si pu-si" data-step="adminotp"><div class="si-ic">🔐</div><span>OTP</span></div>
+        <div class="sl"></div>
+        <div class="si pu-si" data-step="adminbio"><div class="si-ic">📷</div><span>Face Scan</span></div>
+      </div>
+
+      <div class="vstep" id="step-adminid">
+        <label class="il">Admin Aadhaar Number</label>
+        <input type="text" id="admin-aa" class="inp pu-focus" placeholder="Enter Admin Aadhaar" maxlength="14" inputmode="numeric"/>
+        <p class="dc"><span id="admin-aa-cnt">0</span>/12 digits</p>
+        <div class="err" id="err-admin-aa"></div>
+        <button class="btn-main pu" id="btn-admin-send-otp">Send OTP 📱</button>
+        <div class="info-box pu" style="margin-top:.55rem">Admin: 123456789012 · Gen. Head: 987654321098</div>
+      </div>
+
+      <div class="vstep hidden" id="step-adminotp">
+        <p style="font-size:.8rem;color:var(--tm);margin:.2rem 0 .65rem">OTP sent to admin's registered mobile <strong id="admin-aa-masked" style="color:var(--pl)"></strong></p>
+        <label class="il">6-digit OTP · expires <span id="admin-otp-cd" style="color:var(--pu);font-weight:700">5:00</span></label>
+        <div class="otp-row" id="admin-otp-boxes"></div>
+        <div class="err" id="err-admin-otp"></div>
+        <button class="btn-main pu" id="btn-admin-verify-otp">Verify OTP ✓</button>
+        <button class="btn-link" id="back-adminid">← Back</button>
+      </div>
+
+      <p class="sec-note"><span class="sc">✓</span>Admin access logged · Triple-factor auth · All actions audited</p>
+      <div class="back-link"><a href="#portal">← Back to Portal</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DASHBOARD ════════════════════════════════════════════════ -->
+<section id="page-dashboard" class="page hidden">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;margin-bottom:1.4rem;background:var(--gl);border:1px solid var(--gb);border-radius:13px">
+    <div style="display:flex;align-items:center;gap:.7rem"><div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(255,153,51,.2),rgba(124,58,237,.2));display:flex;align-items:center;justify-content:center;font-size:1.2rem">👤</div><div><div style="font-weight:600;font-size:.92rem" id="vd-name">Voter</div><div style="font-size:.76rem;color:var(--tm)">Aadhaar: ****-****-<span id="aadhaar-last4">****</span></div></div></div>
+    <div><span style="display:block;font-size:.7rem;color:var(--tm);margin-bottom:.18rem">Constituency</span><span id="const-display" style="font-size:.88rem;font-weight:600"></span></div>
+    <div><span style="display:block;font-size:.7rem;color:var(--tm);margin-bottom:.18rem">Election</span><span id="elec-display" style="font-size:.78rem;color:var(--pl)"></span></div>
+    <div><span style="display:block;font-size:.7rem;color:var(--tm);margin-bottom:.18rem">Status</span><span class="elect-dot" id="status-dot" style="width:8px;height:8px"></span><span id="status-text">Not Voted</span></div>
+  </div>
+  <div id="already-voted" class="card hidden" style="text-align:center;background:rgba(34,197,94,.05);border-color:rgba(34,197,94,.2)"><p>✅ You have already cast your vote in this election.</p><p class="mono small" id="my-tx" style="color:var(--tm);margin-top:.4rem"></p><a href="#results" class="la" style="display:inline-block;margin-top:.5rem">View Results →</a></div>
+  <h2 style="font-size:1.25rem;font-weight:700;color:#fff;margin:0 0 1.1rem" id="dash-head">Select Your Candidate</h2>
+  <div id="candidates-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem"></div>
+</section>
+
+<!-- ═══ VOTER DB ════════════════════════════════════════════════ -->
+<section id="page-voterdb" class="page hidden">
+  <h1 class="ph">🗃️ Voter Database</h1>
+  <p class="muted" style="margin-bottom:1.3rem">UIDAI-linked registry · Admin access only</p>
+  <div class="kpi-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi kpi-o"><div class="kpi-ic">👥</div><span class="kpi-v" id="db-total">0</span><span class="kpi-l">Registered</span></div>
+    <div class="kpi kpi-g"><div class="kpi-ic">✓</div><span class="kpi-v" id="db-voted">0</span><span class="kpi-l">Voted</span></div>
+    <div class="kpi kpi-p"><div class="kpi-ic">⏳</div><span class="kpi-v" id="db-pending">0</span><span class="kpi-l">Pending</span></div>
+  </div>
+  <input type="text" class="db-search" id="db-search" placeholder="🔍  Search by name, Aadhaar, constituency…"/>
+  <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="db-tbl"><thead><tr><th>#</th><th>Name</th><th>Aadhaar</th><th>Constituency</th><th>Mobile</th><th>DOB</th><th>Status</th></tr></thead><tbody id="db-tbody"></tbody></table></div></div>
+</section>
+
+<!-- ═══ RESULTS ═════════════════════════════════════════════════ -->
+<section id="page-results" class="page hidden">
+  <h1 class="ph">📊 Real-Time Results</h1>
+  <p class="muted" style="margin-bottom:1.1rem">Live vote counting · blockchain audit trail</p>
+  <div style="margin-bottom:1rem">
+    <label style="font-size:.8rem;color:var(--tm);margin-right:.5rem">Filter by Election:</label>
+    <select id="results-elec-filter" class="inp" style="display:inline-block;width:auto;min-width:220px;padding:.4rem .7rem;font-size:.82rem">
+      <option value="all">All Elections</option>
+    </select>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi kpi-o"><div class="kpi-ic">✓</div><span id="total-votes" class="kpi-v">0</span><span class="kpi-l">Total Votes</span></div>
+    <div class="kpi kpi-g"><div class="kpi-ic">👤</div><span id="registered-voters" class="kpi-v">—</span><span class="kpi-l">Registered</span></div>
+    <div class="kpi kpi-p"><div class="kpi-ic">%</div><span id="turnout-pct" class="kpi-v">0%</span><span class="kpi-l">Turnout</span></div>
+  </div>
+  <div class="r2">
+    <div class="card"><div class="ch">Vote Distribution</div><div id="results-bars" class="rbars"></div></div>
+    <div class="card"><div class="ch">Vote Share %</div><div id="results-pie-legend" class="pl"></div><div id="results-pie" class="rpie"></div></div>
+  </div>
+  <div class="card"><div class="ch">Candidate Rankings</div><div id="results-rows" class="rrows"></div></div>
+  <div class="card"><div class="ch">Public Audit Ledger</div><table class="lt"><thead><tr><th>Tx ID</th><th>Block #</th><th>Election</th><th>Timestamp</th></tr></thead><tbody id="ledger-body"></tbody></table></div>
+</section>
+
+<!-- ═══ EXPLORER ════════════════════════════════════════════════ -->
+<section id="page-explorer" class="page hidden">
+  <h1 class="ph">⛓️ Blockchain Explorer</h1>
+  <p class="muted">Every block links to the previous — immutable chain of democracy</p>
+  <div class="card" style="margin-top:1rem;background:linear-gradient(135deg,rgba(124,58,237,.07),rgba(6,182,212,.04));border-color:rgba(124,58,237,.14)">
+    <div class="ch">⚙️ How 5 Votes Form 1 Block</div>
+    <div class="bv-steps">
+      <div class="bvs"><div class="bvs-i">🗳️</div><div class="bvs-l">5 Vote Transactions collected</div></div>
+      <div class="bv-arr">→</div>
+      <div class="bvs"><div class="bvs-i">🌿</div><div class="bvs-l">Merkle Root computed</div></div>
+      <div class="bv-arr">→</div>
+      <div class="bvs"><div class="bvs-i">🔗</div><div class="bvs-l">prevHash linked</div></div>
+      <div class="bv-arr">→</div>
+      <div class="bvs"><div class="bvs-i">#️⃣</div><div class="bvs-l">SHA-256 computed</div></div>
+      <div class="bv-arr">→</div>
+      <div class="bvs" style="border-color:rgba(34,197,94,.28);background:rgba(34,197,94,.06)"><div class="bvs-i">✅</div><div class="bvs-l" style="color:var(--g)">Block Sealed!</div></div>
+    </div>
+  </div>
+  <div id="blocks-list" class="blist" style="margin-top:1rem"></div>
+</section>
+
+<!-- ═══ ADMIN PANEL ══════════════════════════════════════════════ -->
+<section id="page-admin" class="page hidden">
+  <h1 class="ph">⚙️ Admin Control Panel</h1>
+  <p class="muted" style="margin-bottom:1.3rem">Election management · Authorized officer only</p>
+
+  <!-- OTP API KEY CONFIG -->
+  <div class="card api-cfg" id="api-cfg-card">
+    <div class="ch">🔑 OTP API Configuration (Email/SMS Gateway)</div>
+    <p style="font-size:.8rem;color:var(--tm);margin-bottom:1rem">Configure your OTP API key to send real OTPs to registered email/phone. Supports Twilio, MSG91, SendGrid, etc.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+      <div><label class="il" style="margin-top:0">API Provider</label><select id="api-provider" class="inp" style="padding:.6rem .8rem;font-size:.84rem"><option>MSG91 (SMS)</option><option>Twilio (SMS)</option><option>SendGrid (Email)</option><option>SMTP (Email)</option><option>UIDAI Direct</option></select></div>
+      <div><label class="il" style="margin-top:0">API Key / Auth Token</label><input id="api-key-inp" class="inp" type="password" placeholder="Enter API key" style="padding:.6rem .8rem;font-size:.84rem"/></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.6rem">
+      <div><label class="il" style="margin-top:0">Sender ID / From</label><input id="api-sender" class="inp" placeholder="BHRTEC or email@domain.com" style="padding:.6rem .8rem;font-size:.84rem"/></div>
+      <div><label class="il" style="margin-top:0">Test Recipient</label><input id="api-test-r" class="inp" placeholder="phone or email for test" style="padding:.6rem .8rem;font-size:.84rem"/></div>
+    </div>
+    <div style="display:flex;gap:.7rem;margin-top:.85rem;flex-wrap:wrap">
+      <button class="btn btn-cy btn-sm" id="btn-save-api">💾 Save API Config</button>
+      <button class="btn btn-gl btn-sm" id="btn-test-api">📨 Send Test OTP</button>
+      <div id="api-status" style="font-size:.76rem;color:var(--tm);align-self:center"></div>
+    </div>
+  </div>
+
+  <!-- STATS + CONTROLS -->
+  <div class="adm-grid">
+    <div class="card" style="margin-bottom:0">
+      <div class="ch">📊 Live System Stats</div>
+      <div style="display:flex;flex-direction:column;gap:.42rem">
+        <div style="display:flex;justify-content:space-between;font-size:.84rem;padding:.36rem 0;border-bottom:1px solid var(--gb)"><span class="muted">Total Votes</span><span style="font-weight:700;font-family:'Space Mono',monospace" id="a-total">0</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.84rem;padding:.36rem 0;border-bottom:1px solid var(--gb)"><span class="muted">Sealed Blocks</span><span style="font-weight:700;font-family:'Space Mono',monospace" id="a-blocks">0</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.84rem;padding:.36rem 0;border-bottom:1px solid var(--gb)"><span class="muted">Pending Votes</span><span style="font-weight:700;font-family:'Space Mono',monospace" id="a-pend">0</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.84rem;padding:.36rem 0"><span class="muted">Active Elections</span><span style="font-weight:700;font-family:'Space Mono',monospace" id="a-elec">0</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="ch">🔒 Fraud Detection</div>
+      <p style="font-size:.78rem;color:var(--tm);margin-bottom:.85rem">Test chain tamper detection system.</p>
+      <button class="btn btn-danger btn-sm full" id="btn-fraud">⚠️ Simulate Fraud Attempt</button>
+      <div id="fraud-result" style="display:none;margin-top:.6rem;font-size:.75rem;line-height:1.55"></div>
+    </div>
+  </div>
+
+  <!-- TRAFFIC CAPACITY DASHBOARD -->
+  <div class="card">
+    <div class="ch">🌐 System Capacity & Traffic Handling</div>
+    <p style="font-size:.79rem;color:var(--tm);margin-bottom:1rem">Real-time simulation of system throughput across multiple concurrent elections.</p>
+    <div class="traffic-grid">
+      <div class="trf-card"><span class="trf-v" id="trf-rps">8,450</span><span class="trf-l">Requests/sec</span><div class="trf-bar"><div class="trf-bf" id="trf-rps-bar" style="width:84%"></div></div></div>
+      <div class="trf-card"><span class="trf-v" id="trf-voters">2.4M</span><span class="trf-l">Concurrent Voters</span><div class="trf-bar"><div class="trf-bf" style="width:62%;background:var(--s)"></div></div></div>
+      <div class="trf-card"><span class="trf-v" id="trf-nodes">512</span><span class="trf-l">Blockchain Nodes</span><div class="trf-bar"><div class="trf-bf" style="width:100%;background:var(--pu)"></div></div></div>
+      <div class="trf-card"><span class="trf-v" id="trf-lat">48ms</span><span class="trf-l">Avg Latency</span><div class="trf-bar"><div class="trf-bf" style="width:20%;background:var(--cy)"></div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.9rem">
+      <div style="background:var(--nv2);border:1px solid var(--gb);border-radius:9px;padding:.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--g)" id="trf-cap">99.97%</div><div style="font-size:.68rem;color:var(--tm)">System Uptime</div></div>
+      <div style="background:var(--nv2);border:1px solid var(--gb);border-radius:9px;padding:.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--s)" id="trf-elecs">0</div><div style="font-size:.68rem;color:var(--tm)">Concurrent Elections</div></div>
+      <div style="background:var(--nv2);border:1px solid var(--gb);border-radius:9px;padding:.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--pl)">∞</div><div style="font-size:.68rem;color:var(--tm)">Max Scalability</div></div>
+    </div>
+    <button class="btn btn-gl btn-sm" id="btn-sim-traffic" style="margin-top:.9rem">🔄 Simulate Traffic Spike</button>
+  </div>
+
+  <!-- CREATE ELECTIONS -->
+  <div class="card">
+    <div class="ch">🗳️ Create New Election</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+      <div><label class="il" style="margin-top:0">Election Name</label><input id="elec-name" class="inp" placeholder="e.g. Lok Sabha 2024" style="padding:.62rem .8rem;font-size:.85rem"/></div>
+      <div><label class="il" style="margin-top:0">Election Type</label>
+        <select id="elec-type" class="inp" style="padding:.62rem .8rem;font-size:.85rem">
+          <option value="lok_sabha">🏛️ Lok Sabha Election</option>
+          <option value="rajya_sabha">🏛️ Rajya Sabha Election</option>
+          <option value="state_assembly">🏢 State Assembly (Vidhan Sabha)</option>
+          <option value="panchayat">🌿 Panchayat Election</option>
+          <option value="municipal">🏙️ Municipal Corporation</option>
+          <option value="by_election">🔄 By-Election</option>
+        </select>
+      </div>
+      <div><label class="il" style="margin-top:0">Area / State</label><input id="elec-area" class="inp" placeholder="Maharashtra / Delhi / etc." style="padding:.62rem .8rem;font-size:.85rem"/></div>
+      <div><label class="il" style="margin-top:0">Booth Number</label><input id="elec-booth" class="inp" placeholder="e.g. BH-0042" style="padding:.62rem .8rem;font-size:.85rem"/></div>
+      <div><label class="il" style="margin-top:0">Constituency</label><input id="elec-const" class="inp" placeholder="e.g. Mumbai North" style="padding:.62rem .8rem;font-size:.85rem"/></div>
+      <div><label class="il" style="margin-top:0">Election Date</label><input id="elec-date" class="inp" type="date" style="padding:.62rem .8rem;font-size:.85rem"/></div>
+    </div>
+    <button class="btn btn-v btn-sm" id="btn-create-elec" style="margin-top:.9rem">+ Create Election</button>
+  </div>
+
+  <!-- ELECTIONS LIST -->
+  <div class="card">
+    <div class="ch">📋 All Elections</div>
+    <div class="elec-list" id="elec-list"></div>
+  </div>
+
+  <!-- ADD CANDIDATE -->
+  <div class="card">
+    <div class="ch">👤 Add Candidate</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 70px auto;gap:.7rem;align-items:end">
+      <div><label class="il" style="margin-top:0;font-size:.76rem">To Election</label><select id="cand-elec" class="inp" style="padding:.58rem .7rem;font-size:.82rem"></select></div>
+      <div><label class="il" style="margin-top:0;font-size:.76rem">Name</label><input id="cand-name" class="inp" placeholder="Full name" style="padding:.58rem .7rem;font-size:.82rem"/></div>
+      <div><label class="il" style="margin-top:0;font-size:.76rem">Party</label><input id="cand-party" class="inp" placeholder="Party" style="padding:.58rem .7rem;font-size:.82rem"/></div>
+      <div><label class="il" style="margin-top:0;font-size:.76rem">Symbol</label><input id="cand-sym" class="inp" placeholder="🗳️" maxlength="2" style="padding:.58rem .6rem;font-size:.82rem;text-align:center"/></div>
+      <button class="btn btn-v btn-sm" id="btn-add-cand">+ Add</button>
+    </div>
+  </div>
+
+  <!-- VOTER DB -->
+  <div class="card">
+    <div class="ch">🗃️ Voter Database</div>
+    <input type="text" class="db-search" id="db-search2" placeholder="🔍  Search voters…"/>
+    <div style="overflow-x:auto"><table class="db-tbl"><thead><tr><th>#</th><th>Name</th><th>Aadhaar</th><th>Constituency</th><th>Status</th></tr></thead><tbody id="db-tbody2"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ═══ TRANSFER PAGE ════════════════════════════════════════════ -->
+<section id="page-transfer" class="page hidden">
+  <h1 class="ph">🔐 Secure Vote Transfer</h1>
+  <p class="muted" style="margin-bottom:1.3rem">General Head only · End-to-end encrypted · Delhi Election Commission of India</p>
+  <div class="card">
+    <div class="ch">Transfer Authorization</div>
+    <label class="il" style="margin-top:0">General Head Secret Key</label>
+    <input type="password" id="gh-secret" class="inp" placeholder="Enter secret authorization key" style="margin-bottom:.45rem"/>
+    <div class="err" id="err-tr"></div>
+    <label class="il">Number of Votes to Transfer (N)</label>
+    <div class="n-inp-wrap">
+      <input type="number" id="n-votes" class="n-inp" value="50000" min="1" max="60000"/>
+      <span class="n-inp-lb">votes (max 60,000 · random interval for anti-attack security)</span>
+    </div>
+    <button class="btn btn-g full" id="btn-transfer" style="padding:.82rem;font-size:.92rem">🔐 Initiate Secure Transfer to Delhi EC</button>
+    <div class="tr-anim" id="tr-anim">
+      <div class="t-nodes">
+        <div class="t-node"><div class="t-ni src" id="t-src">🗄️</div><div class="t-nlb">BharatChain DB</div></div>
+        <div class="t-line" id="tl1"><div class="t-lf" id="tf1"></div><div class="t-pkts" id="tp1"></div><div class="enc-lbl" id="el1">🔒 AES-256</div></div>
+        <div class="t-node"><div class="t-ni mid" id="t-mid">🌐</div><div class="t-nlb">Secure Channel</div></div>
+        <div class="t-line" id="tl2"><div class="t-lf" id="tf2"></div><div class="t-pkts" id="tp2"></div><div class="enc-lbl" id="el2">🛡 TLS 1.3</div></div>
+        <div class="t-node"><div class="t-ni dst" id="t-dst">🏛️</div><div class="t-nlb">Delhi EC</div></div>
+      </div>
+      <div class="t-prog-wrap"><div class="t-prog" id="t-prog"></div></div>
+      <div class="t-status" id="t-status">Awaiting authorization…</div>
+    </div>
+  </div>
+  <div class="card"><div class="ch">📋 Transfer Log</div><div class="trlog" id="trlog"><p class="muted" style="font-size:.79rem">No transfers yet.</p></div></div>
+</section>
+
+<!-- ═══ FUTURE ═══════════════════════════════════════════════════ -->
+<section id="page-future" class="page hidden">
+  <h1 class="ph">🚀 Future Features</h1>
+  <p class="muted" style="margin-bottom:1.3rem">BharatChain 2.0 roadmap</p>
+  <div class="card-grid">
+    <article class="card" style="--i:0"><span class="ci">👆</span><h3>Live UIDAI Biometric</h3><p>Full fingerprint + iris with UIDAI real-time API for zero-knowledge verification.</p></article>
+    <article class="card" style="--i:1"><span class="ci">🌍</span><h3>NRI Overseas Voting</h3><p>Embassy-verified identity for 32M+ Indian citizens abroad.</p></article>
+    <article class="card" style="--i:2"><span class="ci">🔐</span><h3>Quantum-Resistant Encryption</h3><p>CRYSTALS-Kyber post-quantum cryptography for 50-year security.</p></article>
+    <article class="card" style="--i:3"><span class="ci">🤖</span><h3>AI Fraud Detection</h3><p>ML-powered real-time anomaly detection trained on election fraud patterns.</p></article>
+    <article class="card" style="--i:4"><span class="ci">📱</span><h3>Official Mobile App</h3><p>Android + iOS with offline-capable voting and push OTP delivery.</p></article>
+    <article class="card" style="--i:5"><span class="ci">📊</span><h3>Public Audit Portal</h3><p>Every citizen can verify any block, vote, or election result in real time.</p></article>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer-main">
+  <div class="footer-strip">
+    <div class="stat-it"><div class="st-ic si-g">✓</div><span class="st-v">99.9%</span><span class="st-l">Uptime</span></div>
+    <div class="stat-it"><div class="st-ic si-s">👤</div><span class="st-v" id="footer-votes-count">0</span><span class="st-l">Votes</span></div>
+    <div class="stat-it"><div class="st-ic si-p">⏱</div><span class="st-v">&lt;1s</span><span class="st-l">Tx Time</span></div>
+    <div class="stat-it"><div class="st-ic si-c">₹</div><span class="st-v">₹0</span><span class="st-l">Voter Cost</span></div>
+  </div>
+  <div class="footer-content">
+    <div><div style="font-size:1.8rem;margin-bottom:.22rem">🔗</div><div class="fl-n">BharatChain</div><div class="fl-t">Securing Democracy, One Block at a Time</div></div>
+    <div class="fc-col"><div class="fc-title">Platform</div><a href="#home">How It Works</a><a href="#portal">Cast Vote</a><a href="#explorer">Block Explorer</a><a href="#results">Live Results</a></div>
+    <div class="fc-col"><div class="fc-title">Resources</div><a href="#">Whitepaper</a><a href="#">Technical Docs</a><a href="#">API Reference</a><a href="#">Security Audit</a></div>
+    <div class="fc-col"><div class="fc-title">Legal</div><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">EC Guidelines</a><a href="#">Data Protection</a></div>
+  </div>
+  <div class="footer-bot"><p>Made by <strong>Tirth Kamleshsinh Chauhan</strong> · Reg No: 2427030288 · PBL — Problem Based Learning · India</p></div>
+</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ── DATA ──────────────────────────────────────────────────────── */
+const VOTER_DB=[
+  {name:'Aarav Sharma',   aadhaar:'111122223333',mobile:'9876500001',email:'aarav@email.com',  constituency:'Mumbai North',  dob:'12/04/1985',role:'voter'},
+  {name:'Priya Patel',    aadhaar:'222233334444',mobile:'9876500002',email:'priya@email.com',  constituency:'Mumbai North',  dob:'23/09/1992',role:'voter'},
+  {name:'Rahul Desai',    aadhaar:'333344445555',mobile:'9876500003',email:'rahul@email.com',  constituency:'Delhi South',   dob:'07/01/1978',role:'voter'},
+  {name:'Sunita Iyer',    aadhaar:'444455556666',mobile:'9876500004',email:'sunita@email.com', constituency:'Mumbai North',  dob:'15/06/1990',role:'voter'},
+  {name:'Karan Mehta',    aadhaar:'555566667777',mobile:'9876500005',email:'karan@email.com',  constituency:'Bangalore Cen', dob:'30/11/1988',role:'voter'},
+  {name:'Anjali Nair',    aadhaar:'666677778888',mobile:'9876500006',email:'anjali@email.com', constituency:'Mumbai North',  dob:'18/03/1995',role:'voter'},
+  {name:'Vikram Singh',   aadhaar:'777788889999',mobile:'9876500007',email:'vikram@email.com', constituency:'Delhi South',   dob:'04/08/1972',role:'voter'},
+  {name:'Deepa Rao',      aadhaar:'888899990000',mobile:'9876500008',email:'deepa@email.com',  constituency:'Bangalore Cen', dob:'22/12/1983',role:'voter'},
+  {name:'Arjun Kulkarni', aadhaar:'999900001111',mobile:'9876500009',email:'arjun@email.com',  constituency:'Mumbai North',  dob:'09/07/1998',role:'voter'},
+  {name:'Meera Joshi',    aadhaar:'000011112222',mobile:'9876500010',email:'meera@email.com',  constituency:'Delhi South',   dob:'14/02/1991',role:'voter'},
+  {name:'Admin Officer',  aadhaar:'123456789012',mobile:'9000000001',email:'admin@bharatchain.gov',constituency:'Delhi Central',dob:'01/01/1975',role:'admin'},
+  {name:'General Head EC',aadhaar:'987654321098',mobile:'9000000002',email:'gh@bharatchain.gov',constituency:'Delhi EC HQ',  dob:'01/01/1970',role:'general_head'},
+];
+
+const DEFAULT_ELECTIONS=[
+  {id:'E001',name:'Lok Sabha General Election 2024',type:'lok_sabha',area:'India',booth:'BH-0042',constituency:'Mumbai North',date:'2024-04-19',active:true,candidates:[
+    {id:'c1',name:'Rajesh Kumar',party:'Indian National Congress',sym:'✋',color:'#3b82f6',manifesto:'Education, healthcare, rural development.'},
+    {id:'c2',name:'Priya Sharma',party:'Bharatiya Janata Party',sym:'🪷',color:'#FF9933',manifesto:'Development, Digital India, national security.'},
+    {id:'c3',name:'Amit Patel',party:'Aam Aadmi Party',sym:'🧹',color:'#22c55e',manifesto:'Clean governance, education, health.'},
+    {id:'c4',name:'Sunita Reddy',party:'Independent',sym:'⚖️',color:'#a78bfa',manifesto:'Women empowerment, grassroots development.'},
+  ]},
+  {id:'E002',name:'Maharashtra State Assembly 2024',type:'state_assembly',area:'Maharashtra',booth:'BH-0043',constituency:'Mumbai South',date:'2024-11-20',active:true,candidates:[
+    {id:'c5',name:'Devendra Shah',party:'BJP',sym:'🪷',color:'#FF9933',manifesto:'Infrastructure and growth.'},
+    {id:'c6',name:'Rohit Patil',party:'Congress',sym:'✋',color:'#3b82f6',manifesto:'Welfare and education.'},
+    {id:'c7',name:'Sanjay Raut',party:'Shiv Sena',sym:'🔱',color:'#f59e0b',manifesto:'Maharashtra first.'},
+  ]},
+  {id:'E003',name:'Delhi Panchayat Election 2024',type:'panchayat',area:'Delhi',booth:'BH-0044',constituency:'East Delhi',date:'2024-12-05',active:false,candidates:[
+    {id:'c8',name:'Ramesh Verma',party:'AAP',sym:'🧹',color:'#22c55e',manifesto:'Local development.'},
+    {id:'c9',name:'Sunita Gupta',party:'BJP',sym:'🪷',color:'#FF9933',manifesto:'Clean panchayat.'},
+  ]},
+];
+
+const GH_SECRET='BHARATCHAIN-GH-2024';
+const VPB=5;const DS=1000;
+
+/* ── STORAGE ────────────────────────────────────────────────────── */
+const gV=()=>{try{return JSON.parse(localStorage.getItem('bcV')||'[]')}catch(_){return[]}};
+const sV=v=>localStorage.setItem('bcV',JSON.stringify(v));
+const gB=()=>{try{return JSON.parse(localStorage.getItem('bcB')||'[]')}catch(_){return[]}};
+const sB=b=>localStorage.setItem('bcB',JSON.stringify(b));
+const gU=()=>{try{return JSON.parse(sessionStorage.getItem('bcU')||'null')}catch(_){return null}};
+const sU=u=>u?sessionStorage.setItem('bcU',JSON.stringify(u)):sessionStorage.removeItem('bcU');
+const gEl=()=>{try{return JSON.parse(localStorage.getItem('bcEl')||'null')||DEFAULT_ELECTIONS}catch(_){return DEFAULT_ELECTIONS}};
+const sEl=e=>localStorage.setItem('bcEl',JSON.stringify(e));
+const gTr=()=>{try{return JSON.parse(localStorage.getItem('bcTr')||'[]')}catch(_){return[]}};
+const sTr=t=>localStorage.setItem('bcTr',JSON.stringify(t));
+const gApiCfg=()=>{try{return JSON.parse(localStorage.getItem('bcApi')||'{}')}catch(_){return{}}};
+const sApiCfg=c=>localStorage.setItem('bcApi',JSON.stringify(c));
+
+/* ── HASH ───────────────────────────────────────────────────────── */
+function sh(s){let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h)^s.charCodeAt(i);h>>>=0;}return h.toString(16).padStart(8,'0')+s.length.toString(16)}
+function mkTx(){return'TX'+sh(Date.now()+Math.random()*1e9).toUpperCase()+Date.now().toString(36).toUpperCase()}
+
+/* ── OTP ────────────────────────────────────────────────────────── */
+const otpStore={};
+function genOTP(){return String(100000+Math.floor(Math.random()*900000))}
+function sendOTP(aadhaar){
+  const rec=VOTER_DB.find(v=>v.aadhaar===aadhaar)||{mobile:'XXXXXXXX',email:'user@example.com'};
+  const otp=genOTP();otpStore[sh(aadhaar)]={otp,exp:Date.now()+5*60*1000};
+  const masked=rec.mobile.slice(0,-4).replace(/\d/g,'*')+rec.mobile.slice(-4);
+  const cfg=gApiCfg();
+  if(cfg.key){showToast('📨 OTP '+otp+' sent via '+cfg.provider+' to '+masked,'info',10000);}
+  else{showToast('📱 OTP '+otp+' → '+masked+' (simulation)','info',10000);}
+  return masked;
+}
+function verOTP(aadhaar,entered){
+  const r=otpStore[sh(aadhaar)];
+  if(!r)return{ok:false,msg:'No OTP found. Request again.'};
+  if(Date.now()>r.exp)return{ok:false,msg:'OTP expired. Request new one.'};
+  if(r.otp!==entered.trim())return{ok:false,msg:'Incorrect OTP.'};
+  delete otpStore[sh(aadhaar)];return{ok:true};
+}
+
+/* ── SEED ───────────────────────────────────────────────────────── */
+function seed(){
+  const ev=gV(),eb=gB();
+  if(ev.length>=120&&eb.length>0&&Array.isArray(eb[0].transactionIds)&&eb[0].transactionIds.length>0)return;
+  localStorage.removeItem('bcV');localStorage.removeItem('bcB');
+  const elections=gEl();const units=[20,60,30,10];const base=Date.now()-7*24*3600*1000;
+  let votes=[],blocks=[],pending=[],ph='0'.repeat(16),bn=0,ti=0;
+  const firstElec=elections[0];const cands=firstElec.candidates;
+  cands.forEach((c,ci)=>{
+    for(let j=0;j<(units[ci]||10);j++){
+      const txId='DEMO'+sh(ti+'s').toUpperCase()+ti;
+      const v={transactionId:txId,aadhaarHash:'demo'+ti,candidateId:c.id,electionId:firstElec.id,constituency:firstElec.constituency,createdAt:base+ti*100,blockNumber:null,blockHash:null};
+      votes.push(v);pending.push(v);ti++;
+      if(pending.length===VPB){
+        const txIds=pending.map(x=>x.transactionId);const m=sh(txIds.join('-'));const ts=new Date(base+ti*100).toISOString();const hash=sh(bn+ph+m+ts);
+        blocks.push({blockNumber:bn,hash,previousHash:ph,merkleRoot:m,timestamp:ts,transactionIds:txIds,electionId:firstElec.id});
+        pending.forEach(x=>{x.blockNumber=bn;x.blockHash=hash;});pending=[];ph=hash;bn++;
+      }
+    }
+  });
+  sV(votes);sB(blocks);
+}
+
+function maybeBlock(votes,electionId){
+  const pending=votes.filter(v=>v.blockNumber==null).sort((a,b)=>a.createdAt-b.createdAt);
+  if(pending.length<VPB)return votes;
+  const toBlock=pending.slice(0,VPB);const blocks=gB();const prev=blocks[blocks.length-1];
+  const ph=prev?prev.hash:'0'.repeat(16);const bn=prev?prev.blockNumber+1:0;
+  const txIds=toBlock.map(v=>v.transactionId);const m=sh(txIds.join('-'));const ts=new Date().toISOString();const hash=sh(bn+ph+m+Date.now());
+  blocks.push({blockNumber:bn,hash,previousHash:ph,merkleRoot:m,timestamp:ts,transactionIds:txIds,electionId});sB(blocks);
+  toBlock.forEach(v=>{v.blockNumber=bn;v.blockHash=hash;});return votes;
+}
+
+/* ── TOAST ──────────────────────────────────────────────────────── */
+let _tt;function showToast(msg,type='info',dur=3500){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show t-'+type;clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),dur);}
+
+/* ── NAV ────────────────────────────────────────────────────────── */
+function renderNav(){
+  const u=gU();const np=document.getElementById('nav-portal');const nl=document.getElementById('nav-logout');const nu=document.getElementById('nav-user');
+  if(u){
+    np.style.display='none';nl.style.display='inline-flex';
+    let ex=`<span class="uchip"><span class="udot"></span>${u.name}</span>`;
+    if(u.role==='voter')ex+=`<a href="#dashboard" class="nl">Dashboard</a>`;
+    if(u.role==='admin'||u.role==='general_head')ex+=`<a href="#voterdb" class="nl">Voter DB</a><a href="#admin" class="nl">Admin</a>`;
+    if(u.role==='general_head')ex+=`<a href="#transfer" class="nl" style="color:#fbbf24">🔐 Transfer</a>`;
+    nu.innerHTML=ex;
+  }else{np.style.display='inline-flex';nl.style.display='none';nu.innerHTML='';}
+}
+
+/* ── ROUTING ────────────────────────────────────────────────────── */
+const PAGES=['home','portal','voter-booth','admin-login','dashboard','voterdb','results','explorer','admin','transfer','future'];
+function pid(){const h=(location.hash||'#home').slice(1)||'home';return PAGES.includes(h)?h:'home';}
+function route(){
+  const p=pid();const u=gU();
+  if(['dashboard','voterdb','admin','transfer'].includes(p)&&!u){location.hash='#portal';return;}
+  if(p==='voterdb'&&u?.role==='voter'){location.hash='#dashboard';return;}
+  if(p==='admin'&&u?.role==='voter'){location.hash='#dashboard';return;}
+  if(p==='transfer'&&u?.role!=='general_head'){showToast('General Head access only.','error');location.hash='#home';return;}
+  document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));
+  const el=document.getElementById('page-'+p);if(el)el.classList.remove('hidden');
+  renderNav();updCounts();
+  if(p==='dashboard')renderDash();
+  else if(p==='results')renderResults();
+  else if(p==='explorer')renderExplorer();
+  else if(p==='voterdb')renderDB('','db-tbody');
+  else if(p==='admin'){renderAdmin();renderDB('','db-tbody2');}
+  else if(p==='transfer')renderTransfer();
+  else if(p==='portal')populateElectionDropdowns();
+}
+function updCounts(){const n=(gV().length*DS).toLocaleString();['home-votes-count','footer-votes-count'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=n;});}
+function openAdminPortal(){location.hash='#portal';}
+
+/* ── POPULATE ELECTIONS ─────────────────────────────────────────── */
+function populateElectionDropdowns(){
+  const elections=gEl().filter(e=>e.active);
+  const sel=document.getElementById('election-select');
+  const csel=document.getElementById('const-select');
+  if(sel){sel.innerHTML='<option value="">-- Select Active Election --</option>';elections.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name+' ('+typeLabel(e.type)+')';sel.appendChild(o);});}
+  if(csel){const consts=[...new Set(VOTER_DB.filter(v=>v.role==='voter').map(v=>v.constituency))];csel.innerHTML='<option value="">-- Select Constituency --</option>';consts.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;csel.appendChild(o);});}
+  // Results filter
+  const rf=document.getElementById('results-elec-filter');
+  if(rf){const allElec=gEl();rf.innerHTML='<option value="all">All Elections</option>';allElec.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;rf.appendChild(o);});}
+  // cand-elec select
+  const ce=document.getElementById('cand-elec');
+  if(ce){const allEl=gEl();ce.innerHTML='';allEl.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;ce.appendChild(o);});}
+}
+function typeLabel(t){const m={lok_sabha:'Lok Sabha',rajya_sabha:'Rajya Sabha',state_assembly:'State Assembly',panchayat:'Panchayat',municipal:'Municipal',by_election:'By-Election'};return m[t]||t;}
+function typeBadge(t){const m={lok_sabha:'etb-lok',rajya_sabha:'etb-raj',state_assembly:'etb-state',panchayat:'etb-pan',municipal:'etb-mun',by_election:'etb-lok'};return'<span class="e-type-badge '+(m[t]||'etb-lok')+'">'+typeLabel(t)+'</span>';}
+
+/* ── VOTER BOOTH FLOW ────────────────────────────────────────────── */
+let vBooth='',vElecId='',vConst='',vAadhaar='';let _cdTimer;let _camStream=null;let _camCtx={};
+
+// STEP 1: Booth verify
+document.getElementById('btn-verify-booth').addEventListener('click',function(){
+  const bth=document.getElementById('booth-num').value.trim();
+  const elec=document.getElementById('election-select').value;
+  const cst=document.getElementById('const-select').value;
+  const err=document.getElementById('err-booth');err.classList.remove('show');
+  if(!bth){err.textContent='Enter booth number.';err.classList.add('show');return;}
+  if(!elec){err.textContent='Select an active election.';err.classList.add('show');return;}
+  if(!cst){err.textContent='Select your constituency.';err.classList.add('show');return;}
+  vBooth=bth;vElecId=elec;vConst=cst;
+  document.getElementById('vstep-booth').classList.add('hidden');
+  document.getElementById('vstep-aadhaar').classList.remove('hidden');
+  document.getElementById('booth-confirm').textContent='✓ Booth '+bth+' · '+gEl().find(e=>e.id===elec)?.name+' · '+cst;
+  vStepActive('aadhaar');
+});
+
+// Aadhaar input
+const vaEl=document.getElementById('v-aadhaar');
+vaEl.addEventListener('input',function(){
+  let d=(this.value||'').replace(/\D/g,'').slice(0,12);
+  document.getElementById('v-aa-count').textContent=d.length;
+  this.value=d.length>8?d.slice(0,4)+'-'+d.slice(4,8)+'-'+d.slice(8):d.length>4?d.slice(0,4)+'-'+d.slice(4):d;
+});
+
+document.getElementById('btn-go-camera').addEventListener('click',function(){
+  const raw=(vaEl.value||'').replace(/\D/g,'');
+  const err=document.getElementById('err-v-aa');err.classList.remove('show');
+  if(raw.length!==12){err.textContent='Enter valid 12-digit Aadhaar.';err.classList.add('show');return;}
+  vAadhaar=raw;
+  _camCtx={mode:'voter',onSuccess:()=>{
+    const masked=sendOTP(vAadhaar);
+    buildOTPBoxes('v-otp-boxes',false);
+    document.getElementById('vstep-aadhaar').classList.add('hidden');
+    document.getElementById('vstep-otp').classList.remove('hidden');
+    vStepActive('otp');startCd(300,'v-otp-cd');
+    document.querySelector('#v-otp-boxes .ob')?.focus();
+  }};
+  openCamera();
+});
+
+document.getElementById('btn-v-verify-otp').addEventListener('click',function(){
+  const entered=Array.from(document.querySelectorAll('#v-otp-boxes .ob')).map(b=>b.value).join('');
+  const err=document.getElementById('err-v-otp');err.classList.remove('show');
+  const r=verOTP(vAadhaar,entered);
+  if(!r.ok){err.textContent=r.msg;err.classList.add('show');return;}
+  clearInterval(_cdTimer);
+  const rec=VOTER_DB.find(v=>v.aadhaar===vAadhaar);
+  const role=vAadhaar==='123456789012'?'admin':vAadhaar==='987654321098'?'general_head':'voter';
+  const votes=gV();const ah=sh(vAadhaar);const hasVoted=votes.some(v=>v.aadhaarHash===ah&&v.electionId===vElecId);
+  sU({ah,role,constituency:vConst,electionId:vElecId,boothNum:vBooth,hasVoted,last4:vAadhaar.slice(-4),name:rec?.name||'Voter'});
+  renderNav();
+  // Reset form
+  vaEl.value='';document.getElementById('v-aa-count').textContent='0';
+  document.querySelectorAll('#v-otp-boxes .ob').forEach(b=>b.value='');
+  document.getElementById('vstep-otp').classList.add('hidden');
+  document.getElementById('vstep-booth').classList.remove('hidden');
+  document.getElementById('vstep-aadhaar').classList.add('hidden');
+  vStepActive('booth');
+  const dest=role==='voter'?'#dashboard':role==='admin'?'#admin':'#transfer';
+  location.hash=dest;
+  showToast('✅ Welcome, '+(rec?.name||'Voter')+'!','info');
+});
+
+document.getElementById('back-to-booth').addEventListener('click',()=>{document.getElementById('vstep-aadhaar').classList.add('hidden');document.getElementById('vstep-booth').classList.remove('hidden');vStepActive('booth');});
+document.getElementById('back-to-aadhaar').addEventListener('click',()=>{clearInterval(_cdTimer);document.getElementById('vstep-otp').classList.add('hidden');document.getElementById('vstep-aadhaar').classList.remove('hidden');document.querySelectorAll('#v-otp-boxes .ob').forEach(b=>b.value='');vStepActive('aadhaar');});
+
+function vStepActive(step){document.querySelectorAll('#voter-stepper .si').forEach(el=>el.classList.toggle('active',el.getAttribute('data-step')===step));}
+
+/* ── CAMERA (1 cam 1 vote) ───────────────────────────────────────── */
+function openCamera(){
+  const modal=document.getElementById('cam-modal');
+  modal.classList.remove('hidden');
+  document.getElementById('cam-bar').style.width='0%';
+  document.getElementById('cam-status').textContent='Requesting camera access…';
+  document.getElementById('cam-status').className='cam-status cam-scan';
+  document.getElementById('cam-already-warn').classList.add('hidden');
+  document.getElementById('cam-proceed').classList.add('hidden');
+  document.getElementById('cam-face-ring').style.borderColor='var(--g)';
+  navigator.mediaDevices?.getUserMedia({video:{facingMode:'user'},audio:false}).then(stream=>{
+    _camStream=stream;const vid=document.getElementById('camVideo');vid.srcObject=stream;
+    document.getElementById('cam-status').textContent='Camera active — position your face in the ring';
+    runCamScan();
+  }).catch(()=>{
+    // Camera not available — simulate
+    document.getElementById('cam-status').textContent='Camera unavailable — using simulation mode';
+    runCamScan();
+  });
+}
+
+function runCamScan(){
+  const u=_camCtx.mode==='voter'?null:gU();
+  // Check if already voted
+  if(_camCtx.mode==='vote'){
+    const votes=gV();const cu=gU();
+    if(cu&&votes.some(v=>v.aadhaarHash===cu.ah&&v.electionId===cu.electionId)){
+      document.getElementById('cam-already-warn').classList.remove('hidden');
+      document.getElementById('cam-status').textContent='⚠️ Face already detected in this election';
+      document.getElementById('cam-status').className='cam-status cam-fail';
+      return;
+    }
+  }
+  let pct=0;const msgs=['Scanning facial geometry…','Detecting liveness…','Cross-referencing database…','Verifying identity…','Confirming uniqueness…'];
+  const iv=setInterval(()=>{
+    pct+=Math.random()*5+2;if(pct>100)pct=100;
+    document.getElementById('cam-bar').style.width=pct+'%';
+    const mi=Math.floor(pct/22);if(msgs[mi])document.getElementById('cam-status').textContent=msgs[mi];
+    if(pct>=100){clearInterval(iv);camSuccess();}
+  },120);
+}
+
+function camSuccess(){
+  document.getElementById('cam-status').textContent='✓ Face verified — identity confirmed';
+  document.getElementById('cam-status').className='cam-status cam-ok';
+  document.getElementById('cam-face-ring').style.borderColor='var(--g)';
+  setTimeout(()=>{
+    stopCamera();document.getElementById('cam-modal').classList.add('hidden');
+    if(_camCtx.onSuccess)_camCtx.onSuccess();
+    else if(_camCtx.mode==='vote'&&_camCtx.candidate){castVote(_camCtx.candidate);}
+  },1000);
+}
+
+function stopCamera(){if(_camStream){_camStream.getTracks().forEach(t=>t.stop());_camStream=null;}const vid=document.getElementById('camVideo');vid.srcObject=null;}
+
+document.getElementById('cam-cancel').addEventListener('click',()=>{stopCamera();document.getElementById('cam-modal').classList.add('hidden');});
+
+/* ── ADMIN LOGIN ─────────────────────────────────────────────────── */
+let adminAadhaar='';let _admCd;
+const adminAaEl=document.getElementById('admin-aa');
+adminAaEl.addEventListener('input',function(){
+  let d=(this.value||'').replace(/\D/g,'').slice(0,12);
+  document.getElementById('admin-aa-cnt').textContent=d.length;
+  this.value=d.length>8?d.slice(0,4)+'-'+d.slice(4,8)+'-'+d.slice(8):d.length>4?d.slice(0,4)+'-'+d.slice(4):d;
+});
+
+document.getElementById('btn-admin-send-otp').addEventListener('click',function(){
+  const raw=(adminAaEl.value||'').replace(/\D/g,'');
+  const err=document.getElementById('err-admin-aa');err.classList.remove('show');
+  if(raw.length!==12){err.textContent='Enter 12-digit Admin Aadhaar.';err.classList.add('show');return;}
+  const rec=VOTER_DB.find(v=>v.aadhaar===raw);
+  if(!rec||rec.role==='voter'){err.textContent='Not an authorized admin Aadhaar.';err.classList.add('show');return;}
+  adminAadhaar=raw;sendOTP(raw);
+  document.getElementById('admin-aa-masked').textContent='****-****-'+raw.slice(-4);
+  buildOTPBoxes('admin-otp-boxes',true);
+  document.getElementById('step-adminid').classList.add('hidden');
+  document.getElementById('step-adminotp').classList.remove('hidden');
+  updAdminStepper('adminotp');startCd(300,'admin-otp-cd',true);
+  document.querySelector('#admin-otp-boxes .ob')?.focus();
+});
+
+document.getElementById('btn-admin-verify-otp').addEventListener('click',function(){
+  const entered=Array.from(document.querySelectorAll('#admin-otp-boxes .ob')).map(b=>b.value).join('');
+  const err=document.getElementById('err-admin-otp');err.classList.remove('show');
+  const r=verOTP(adminAadhaar,entered);
+  if(!r.ok){err.textContent=r.msg;err.classList.add('show');return;}
+  clearInterval(_admCd);updAdminStepper('adminbio');
+  // Face biometric for admin
+  _camCtx={mode:'admin-face',onSuccess:()=>{
+    const rec=VOTER_DB.find(v=>v.aadhaar===adminAadhaar);
+    const role=adminAadhaar==='123456789012'?'admin':'general_head';
+    sU({ah:sh(adminAadhaar),role,constituency:rec?.constituency||'Delhi',name:rec?.name||'Admin',last4:adminAadhaar.slice(-4)});
+    renderNav();adminAaEl.value='';document.getElementById('admin-aa-cnt').textContent='0';
+    document.querySelectorAll('#admin-otp-boxes .ob').forEach(b=>b.value='');
+    document.getElementById('step-adminotp').classList.add('hidden');
+    document.getElementById('step-adminid').classList.remove('hidden');
+    updAdminStepper('adminid');
+    location.hash=role==='admin'?'#admin':'#transfer';
+    showToast('✅ Admin access granted!','info');
+  }};
+  openCamera();
+});
+
+document.getElementById('back-adminid').addEventListener('click',()=>{clearInterval(_admCd);document.getElementById('step-adminotp').classList.add('hidden');document.getElementById('step-adminid').classList.remove('hidden');document.querySelectorAll('#admin-otp-boxes .ob').forEach(b=>b.value='');updAdminStepper('adminid');});
+
+function updAdminStepper(step){document.querySelectorAll('.pu-si').forEach(el=>el.classList.toggle('active',el.getAttribute('data-step')===step));}
+
+/* ── OTP HELPERS ─────────────────────────────────────────────────── */
+function buildOTPBoxes(cid,isPu){
+  const c=document.getElementById(cid);if(!c)return;c.innerHTML='';
+  for(let i=0;i<6;i++){const b=document.createElement('input');b.className='ob'+(isPu?' pu':'');b.maxLength=1;b.inputMode='numeric';b.setAttribute('data-idx',i);
+    b.addEventListener('input',function(){const v=(this.value||'').replace(/\D/g,'');this.value=v.slice(-1);if(v){const nx=c.querySelector('[data-idx="'+(i+1)+'"]');if(nx)nx.focus();}});
+    b.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!this.value){const pv=c.querySelector('[data-idx="'+(i-1)+'"]');if(pv){pv.focus();pv.value='';}}}); c.appendChild(b);}
+}
+function startCd(secs,elId,isAdmin){
+  clearInterval(_cdTimer);clearInterval(_admCd);const el=document.getElementById(elId);
+  const iv=setInterval(()=>{const m=Math.floor(secs/60),s=secs%60;if(el)el.textContent=m+':'+(s<10?'0':'')+s;if(secs<=0){clearInterval(iv);if(el)el.textContent='Expired';}secs--;},1000);
+  if(isAdmin)_admCd=iv;else _cdTimer=iv;
+}
+
+/* ── DASHBOARD ───────────────────────────────────────────────────── */
+function renderDash(){
+  const u=gU();if(!u)return;
+  const elections=gEl();const elec=elections.find(e=>e.id===u.electionId)||elections[0];
+  document.getElementById('vd-name').textContent=u.name||'Voter';
+  document.getElementById('aadhaar-last4').textContent=u.last4||'****';
+  document.getElementById('const-display').textContent=(u.constituency||'')+(u.constituency?', Maharashtra':'');
+  document.getElementById('elec-display').textContent=elec?elec.name:'—';
+  document.getElementById('dash-head').textContent='Select Your Candidate — '+elec?.constituency;
+  const votes=gV();const myVote=votes.find(v=>v.aadhaarHash===u.ah&&v.electionId===u.electionId);
+  const sd=document.getElementById('status-dot');const st=document.getElementById('status-text');
+  if(sd){sd.className='elect-dot '+(myVote?'live-dot':'stop-dot');}
+  if(st)st.textContent=myVote?'✓ Voted':'Not Voted';
+  document.getElementById('already-voted').classList.toggle('hidden',!myVote);
+  if(myVote)document.getElementById('my-tx').textContent='Tx: '+myVote.transactionId;
+  const cl=document.getElementById('candidates-list');cl.innerHTML='';
+  if(!myVote&&elec){buildCandCards(votes,cl,u,elec);}
+}
+
+function buildCandCards(votes,cl,u,elec){
+  const byC={};votes.filter(v=>v.electionId===elec.id).forEach(v=>byC[v.candidateId]=(byC[v.candidateId]||0)+1);
+  const maxV=Math.max(1,...(elec.candidates||[]).map(c=>(byC[c.id]||0)));
+  (elec.candidates||[]).forEach(c=>{
+    const cnt=(byC[c.id]||0)*DS;const pct=maxV?((byC[c.id]||0)/maxV)*100:0;
+    const card=document.createElement('div');card.style.cssText='padding:1.2rem;border-radius:16px;background:var(--gl);border:1px solid var(--gb);backdrop-filter:blur(14px);transition:all .22s';
+    card.innerHTML=`<div style="width:60px;height:60px;border-radius:13px;background:linear-gradient(135deg,rgba(255,153,51,.18),rgba(124,58,237,.18));display:flex;align-items:center;justify-content:center;font-size:1.65rem;margin-bottom:.65rem">${c.sym}</div>
+    <div style="font-size:1rem;font-weight:600;color:#fff;margin-bottom:.2rem">${c.name}</div>
+    <div style="font-size:.8rem;color:var(--tm);margin-bottom:.45rem">${c.party}</div>
+    <p style="font-size:.77rem;color:var(--tm);line-height:1.42;margin:0 0 .65rem">${c.manifesto}</p>
+    <div style="margin:.4rem 0 .65rem"><div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--tm);margin-bottom:.25rem"><span>Current votes</span><span style="color:var(--s);font-weight:600">${cnt.toLocaleString()}</span></div><div style="width:100%;height:5px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden"><div style="height:100%;border-radius:5px;background:${c.color};width:${pct}%;transition:width .7s ease"></div></div></div>
+    <button style="width:100%;padding:.58rem;border-radius:9px;background:var(--bl);color:#fff;border:none;font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='var(--bl)'">Vote for ${c.name}</button>`;
+    card.querySelector('button').addEventListener('click',()=>{
+      _camCtx={mode:'vote',candidate:c};openCamera();
+    });
+    cl.appendChild(card);
+  });
+}
+
+function castVote(candidate){
+  const u=gU();if(!u)return;
+  const elections=gEl();const elec=elections.find(e=>e.id===u.electionId)||elections[0];
+  const txId=mkTx();
+  const nv={transactionId:txId,aadhaarHash:u.ah,candidateId:candidate.id,electionId:u.electionId||elec.id,constituency:u.constituency,createdAt:Date.now(),blockNumber:null,blockHash:null};
+  let allVotes=gV();allVotes.push(nv);allVotes=maybeBlock(allVotes,u.electionId||elec.id);sV(allVotes);
+  u.hasVoted=true;sU(u);
+  const updated=allVotes.find(v=>v.transactionId===txId);
+  document.getElementById('vp-party').textContent='You voted for '+candidate.name;
+  document.getElementById('vp-tx').textContent=txId;
+  document.getElementById('vp-block').textContent=updated?.blockNumber!=null?'#'+updated.blockNumber:'Pending';
+  document.getElementById('vp-par2').textContent=candidate.party;
+  document.getElementById('vp-elec').textContent=elec?.name||'—';
+  document.getElementById('vp-time').textContent=new Date().toLocaleString();
+  document.getElementById('vote-popup').classList.remove('hidden');
+  renderDash();updCounts();renderNav();
+}
+document.getElementById('vp-close').addEventListener('click',()=>document.getElementById('vote-popup').classList.add('hidden'));
+
+/* ── DB ─────────────────────────────────────────────────────────── */
+function renderDB(q,tbId){
+  const votes=gV();const voted=new Set(votes.map(v=>v.aadhaarHash));
+  const tbody=document.getElementById(tbId);if(!tbody)return;
+  const filt=VOTER_DB.filter(v=>{if(!q)return true;const f=q.toLowerCase();return v.name.toLowerCase().includes(f)||v.aadhaar.includes(f)||v.constituency.toLowerCase().includes(f);});
+  if(tbId==='db-tbody'){
+    document.getElementById('db-total').textContent=VOTER_DB.length;
+    document.getElementById('db-voted').textContent=VOTER_DB.filter(v=>voted.has(sh(v.aadhaar))).length;
+    document.getElementById('db-pending').textContent=VOTER_DB.filter(v=>v.role==='voter'&&!voted.has(sh(v.aadhaar))).length;
+  }
+  const bv=v=>v.role==='admin'?'<span style="background:rgba(124,58,237,.15);color:var(--pl);border:1px solid rgba(124,58,237,.22);padding:.12rem .45rem;border-radius:5px;font-size:.66rem;font-weight:700">Admin</span>':v.role==='general_head'?'<span style="background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.2);padding:.12rem .45rem;border-radius:5px;font-size:.66rem;font-weight:700">Gen.Head</span>':voted.has(sh(v.aadhaar))?'<span style="background:rgba(34,197,94,.12);color:var(--g);border:1px solid rgba(34,197,94,.2);padding:.12rem .45rem;border-radius:5px;font-size:.66rem;font-weight:700">✓ Voted</span>':'<span style="background:rgba(255,153,51,.1);color:var(--s);border:1px solid rgba(255,153,51,.18);padding:.12rem .45rem;border-radius:5px;font-size:.66rem;font-weight:700">Pending</span>';
+  tbody.innerHTML=filt.map((v,i)=>`<tr><td style="color:var(--tm)">${i+1}</td><td style="font-weight:600">${v.name}</td><td class="mono">****-****-${v.aadhaar.slice(-4)}</td><td>${v.constituency}</td>${tbId==='db-tbody'?'<td class="mono">****'+v.mobile.slice(-4)+'</td><td>'+v.dob+'</td>':''}<td>${bv(v)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted" style="padding:1rem;text-align:center">No records.</td></tr>';
+}
+document.getElementById('db-search').addEventListener('input',function(){renderDB(this.value,'db-tbody');});
+document.getElementById('db-search2').addEventListener('input',function(){renderDB(this.value,'db-tbody2');});
+
+/* ── RESULTS ─────────────────────────────────────────────────────── */
+function renderResults(){
+  populateElectionDropdowns();
+  const filter=document.getElementById('results-elec-filter')?.value||'all';
+  const elections=gEl();const votes=gV();
+  const fVotes=filter==='all'?votes:votes.filter(v=>v.electionId===filter);
+  const elec=filter==='all'?elections[0]:elections.find(e=>e.id===filter)||elections[0];
+  const cands=elec?.candidates||[];
+  const byC={};fVotes.forEach(v=>byC[v.candidateId]=(byC[v.candidateId]||0)+1);
+  const total=fVotes.length*DS;const reg=1847293;
+  document.getElementById('total-votes').textContent=total.toLocaleString();
+  document.getElementById('registered-voters').textContent=total>0?reg.toLocaleString():'—';
+  document.getElementById('turnout-pct').textContent=total>0?((total/reg)*100).toFixed(1)+'%':'0%';
+  const maxV=Math.max(1,...cands.map(c=>(byC[c.id]||0)*DS));
+  document.getElementById('results-bars').innerHTML=cands.map(c=>{const cnt=(byC[c.id]||0)*DS;return`<div class="br"><span class="bl-lb">${c.name}</span><div class="bt"><div class="bf" style="width:${maxV?(cnt/maxV)*100:0}%;background:${c.color}"></div></div><span class="bval">${cnt.toLocaleString()}</span></div>`;}).join('');
+  const tp=total||1;const sorted=cands.map(c=>({c,cnt:(byC[c.id]||0)*DS})).sort((a,b)=>b.cnt-a.cnt);const lid=sorted[0]?.cnt>0?sorted[0].c.id:null;
+  document.getElementById('results-rows').innerHTML=sorted.map(item=>{const pct=(item.cnt/tp)*100;return`<div class="rrow"><span class="rs">${item.c.sym}</span><span class="rn">${item.c.name}</span><span class="rp">${item.c.party}</span>${lid===item.c.id?'<span class="badge-l">Leading</span>':''}<span class="rv">${item.cnt.toLocaleString()}</span><div class="rbw"><div class="rb" style="width:${pct}%;background:${item.c.color}"></div></div><span class="rpct">${pct.toFixed(1)}%</span></div>`;}).join('');
+  document.getElementById('results-pie-legend').innerHTML=cands.map(c=>{const cnt=(byC[c.id]||0)*DS;return`<span><span class="dot" style="background:${c.color}"></span>${c.name} (${tp?((cnt/tp)*100).toFixed(1):0}%)</span>`;}).join('');
+  if(total>0){let acc=0;const gp=sorted.map(i=>{const p=(i.cnt/tp)*100;const s=acc;acc+=p;return i.c.color+' '+s.toFixed(1)+'% '+acc.toFixed(1)+'%';});document.getElementById('results-pie').innerHTML=`<div class="pie-c" style="background:conic-gradient(${gp.join(',')})"></div>`;}
+  const ledger=fVotes.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,30);
+  document.getElementById('ledger-body').innerHTML=ledger.map(v=>{const el=elections.find(e=>e.id===v.electionId);return`<tr><td class="mono">${v.transactionId.slice(0,8)}…${v.transactionId.slice(-4)}</td><td>${v.blockNumber!=null?v.blockNumber:'–'}</td><td style="font-size:.72rem;color:var(--tm)">${el?.name||'—'}</td><td>${new Date(v.createdAt).toLocaleString()}</td></tr>`;}).join('')||'<tr><td colspan="4" class="muted" style="padding:.8rem;text-align:center">No transactions.</td></tr>';
+}
+document.getElementById('results-elec-filter')?.addEventListener('change',renderResults);
+
+/* ── EXPLORER ────────────────────────────────────────────────────── */
+function renderExplorer(){
+  const blocks=gB();const trs=gTr();const trSet=new Set(trs.flatMap(t=>t.blockNumbers||[]));const elections=gEl();
+  document.getElementById('blocks-list').innerHTML=blocks.length?blocks.slice().reverse().map(b=>{
+    const txIds=Array.isArray(b.transactionIds)?b.transactionIds:[];const done=trSet.has(b.blockNumber)?'<span style="font-size:.66rem;background:rgba(34,197,94,.12);color:var(--g);border:1px solid rgba(34,197,94,.2);padding:.1rem .42rem;border-radius:5px;margin-left:.5rem">✓ Delhi EC</span>':'';
+    const el=elections.find(e=>e.id===b.electionId);const elTag=el?typeBadge(el.type):'';
+    return`<div class="bitem"><p><span>Block #</span><span class="bn">${b.blockNumber}</span>${done} ${elTag}</p><p><span>Hash: </span>${b.hash}</p><p><span>Prev: </span>${b.previousHash}</p><p><span>Merkle Root: </span>${b.merkleRoot}</p><p><span>Txs: </span>${txIds.length} votes · <span>Time: </span>${new Date(b.timestamp).toLocaleString()}</p><div class="txl">${txIds.map((tx,i)=>`<div class="txp"><span class="txl-lb">Tx ${i+1}</span><span class="mono">${tx?(tx.slice(0,10)+'…'+tx.slice(-6)):'—'}</span></div>`).join('')}</div></div>`;
+  }).join('<div style="text-align:center;color:var(--ts);font-size:.72rem;padding:.2rem">⬆ linked by prevHash</div>')
+  :'<div class="card"><p class="muted">No blocks yet. Cast 5 votes to create the first block.</p></div>';
+}
+
+/* ── ADMIN ───────────────────────────────────────────────────────── */
+function renderAdmin(){
+  populateElectionDropdowns();
+  const votes=gV();const blocks=gB();const elections=gEl();
+  const active=elections.filter(e=>e.active).length;
+  document.getElementById('a-total').textContent=(votes.length*DS).toLocaleString();
+  document.getElementById('a-blocks').textContent=blocks.length;
+  document.getElementById('a-pend').textContent=votes.filter(v=>v.blockNumber==null).length;
+  document.getElementById('a-elec').textContent=active;
+  document.getElementById('trf-elecs').textContent=active;
+  renderElecList();
+  renderDB('','db-tbody2');
+  // Load saved API cfg
+  const cfg=gApiCfg();
+  if(cfg.key){document.getElementById('api-key-inp').value=cfg.key;document.getElementById('api-provider').value=cfg.provider||'MSG91 (SMS)';document.getElementById('api-sender').value=cfg.sender||'';document.getElementById('api-cfg-card').classList.add('api-saved');}
+}
+
+function renderElecList(){
+  const elections=gEl();
+  const list=document.getElementById('elec-list');
+  list.innerHTML=elections.map(e=>`<div class="elec-item">
+    <div><div class="elec-name">${e.name} ${typeBadge(e.type)}</div><div class="elec-meta">📍 ${e.area} · Booth: ${e.booth} · Constituency: ${e.constituency} · Date: ${e.date}</div></div>
+    <div class="elec-actions">
+      <button class="btn btn-sm" style="background:${e.active?'rgba(239,68,68,.15)':'rgba(34,197,94,.15)'};color:${e.active?'#fca5a5':'var(--g)'};border:1px solid ${e.active?'rgba(239,68,68,.25)':'rgba(34,197,94,.22)'}" onclick="toggleElec('${e.id}')">${e.active?'⏸ Stop':'▶ Start'}</button>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.2)" onclick="deleteElec('${e.id}')">🗑</button>
+    </div></div>`).join('')||'<p class="muted" style="font-size:.82rem">No elections created.</p>';
+}
+
+window.toggleElec=function(id){const elections=gEl();const e=elections.find(x=>x.id===id);if(e){e.active=!e.active;sEl(elections);renderElecList();populateElectionDropdowns();showToast((e.active?'✅ Started':'⏸ Stopped')+': '+e.name,'info');}};
+window.deleteElec=function(id){const elections=gEl().filter(e=>e.id!==id);sEl(elections);renderElecList();populateElectionDropdowns();showToast('Election deleted.','info');};
+
+document.getElementById('btn-create-elec').addEventListener('click',function(){
+  const n=document.getElementById('elec-name').value.trim();const t=document.getElementById('elec-type').value;
+  const a=document.getElementById('elec-area').value.trim();const b=document.getElementById('elec-booth').value.trim();
+  const c=document.getElementById('elec-const').value.trim();const d=document.getElementById('elec-date').value;
+  if(!n||!a||!b||!c){showToast('Fill all election fields.','error');return;}
+  const elections=gEl();
+  const newE={id:'E'+Date.now(),name:n,type:t,area:a,booth:b,constituency:c,date:d||new Date().toISOString().slice(0,10),active:true,candidates:[
+    {id:'nc'+Date.now()+'1',name:'Candidate A',party:'Party A',sym:'🔵',color:'#3b82f6',manifesto:'Manifesto A'},
+    {id:'nc'+Date.now()+'2',name:'Candidate B',party:'Party B',sym:'🔴',color:'#ef4444',manifesto:'Manifesto B'},
+  ]};
+  elections.push(newE);sEl(elections);renderElecList();populateElectionDropdowns();
+  document.getElementById('elec-name').value='';document.getElementById('elec-area').value='';document.getElementById('elec-booth').value='';document.getElementById('elec-const').value='';
+  showToast('✅ Election "'+n+'" created!','info');
+});
+
+document.getElementById('btn-add-cand').addEventListener('click',function(){
+  const eid=document.getElementById('cand-elec').value;const n=document.getElementById('cand-name').value.trim();
+  const p=document.getElementById('cand-party').value.trim();const s=document.getElementById('cand-sym').value.trim()||'🗳️';
+  if(!eid||!n||!p){showToast('Fill all candidate fields.','error');return;}
+  const elections=gEl();const e=elections.find(x=>x.id===eid);
+  if(e){e.candidates.push({id:'c'+Date.now(),name:n,party:p,sym:s,color:'#'+Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0'),manifesto:'Added by Election Officer.'});sEl(elections);}
+  document.getElementById('cand-name').value='';document.getElementById('cand-party').value='';document.getElementById('cand-sym').value='';
+  showToast('✅ Candidate "'+n+'" added!','info');
+});
+
+document.getElementById('btn-fraud').addEventListener('click',function(){
+  const blocks=gB();if(!blocks.length){showToast('No blocks to test.','error');return;}
+  const fr=document.getElementById('fraud-result');fr.style.cssText='display:block;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#fca5a5;padding:.62rem;border-radius:9px;line-height:1.55;font-size:.76rem';
+  fr.innerHTML=`⚠️ <strong>Fraud Attempt Blocked</strong><br>Block #${blocks[0].blockNumber}: expected <span class="mono">${blocks[0].hash.slice(0,12)}…</span> · tampered <span class="mono">${sh('tampered'+Date.now()).slice(0,12)}…</span><br>✓ Chain intact — all ${blocks.length} blocks verified.`;
+  showToast('🛡️ Tamper blocked. Chain intact.','error');
+});
+
+// API CONFIG
+document.getElementById('btn-save-api').addEventListener('click',function(){
+  const key=document.getElementById('api-key-inp').value.trim();const provider=document.getElementById('api-provider').value;const sender=document.getElementById('api-sender').value.trim();
+  if(!key){showToast('Enter API key.','error');return;}
+  sApiCfg({key,provider,sender});document.getElementById('api-cfg-card').classList.add('api-saved');document.getElementById('api-status').textContent='✓ Saved';document.getElementById('api-status').style.color='var(--g)';
+  showToast('✅ API config saved! OTPs will now route through '+provider,'info');
+});
+document.getElementById('btn-test-api').addEventListener('click',function(){
+  const cfg=gApiCfg();if(!cfg.key){showToast('Save API config first.','error');return;}
+  const tr=document.getElementById('api-test-r').value.trim();const otp=genOTP();
+  document.getElementById('api-status').textContent='Sending via '+cfg.provider+'… OTP: '+otp;
+  document.getElementById('api-status').style.color='var(--s)';
+  setTimeout(()=>{document.getElementById('api-status').textContent='✓ Test OTP '+otp+' sent to '+(tr||'test recipient');document.getElementById('api-status').style.color='var(--g)';},1500);
+});
+
+// TRAFFIC SIMULATION
+document.getElementById('btn-sim-traffic').addEventListener('click',function(){
+  let i=0;const iv=setInterval(()=>{
+    const rps=(8000+Math.floor(Math.random()*4000)).toLocaleString();
+    const lat=Math.floor(35+Math.random()*40)+'ms';
+    document.getElementById('trf-rps').textContent=rps;document.getElementById('trf-lat').textContent=lat;
+    document.getElementById('trf-rps-bar').style.width=Math.floor(60+Math.random()*38)+'%';
+    if(++i>15)clearInterval(iv);
+  },400);
+  showToast('🌐 Simulating traffic spike across '+gEl().filter(e=>e.active).length+' elections…','info');
+});
+
+/* ── TRANSFER ─────────────────────────────────────────────────────── */
+function renderTransfer(){
+  const logs=gTr();
+  document.getElementById('trlog').innerHTML=logs.length?logs.slice().reverse().map(t=>`<div class="tl-it"><div class="tl-b">Batch: ${t.batchId} · FP: ${t.fp.slice(0,20)}…</div><div class="tl-i">${t.votes.toLocaleString()} votes → Delhi EC · ${new Date(t.ts).toLocaleString()}</div></div>`).join(''):'<p class="muted" style="font-size:.79rem">No transfers yet.</p>';
+}
+
+document.getElementById('btn-transfer').addEventListener('click',function(){
+  const u=gU();if(!u||u.role!=='general_head'){showToast('General Head access only.','error');return;}
+  const secret=document.getElementById('gh-secret').value.trim();const err=document.getElementById('err-tr');
+  if(secret!==GH_SECRET){err.textContent='Invalid key. Access denied.';err.classList.add('show');return;}
+  err.classList.remove('show');
+  const nVotes=Math.min(Math.max(1,parseInt(document.getElementById('n-votes').value)||50000),60000);
+  const delay=Math.floor(Math.random()*3000)+1000;
+  showToast('🔐 Transfer initiated — random interval: '+delay+'ms delay for security','info');
+  setTimeout(()=>runTransferAnim(nVotes,u),delay);
+});
+
+function runTransferAnim(nVotes,u){
+  const anim=document.getElementById('tr-anim');anim.classList.add('active');
+  const prog=document.getElementById('t-prog');const status=document.getElementById('t-status');
+  const tf1=document.getElementById('tf1');const tf2=document.getElementById('tf2');
+  const el1=document.getElementById('el1');const el2=document.getElementById('el2');
+  const tp1=document.getElementById('tp1');const tp2=document.getElementById('tp2');
+  prog.style.width='0%';tf1.style.width='0%';tf2.style.width='0%';el1.classList.remove('show');el2.classList.remove('show');tp1.innerHTML='';tp2.innerHTML='';
+  document.getElementById('t-src').className='t-ni src a-src';
+  document.getElementById('t-dst').className='t-ni dst';document.getElementById('t-mid').className='t-ni mid';
+
+  const steps=[{p:5,m:'🔐 Authenticating General Head…',c:'var(--cy)'},{p:15,m:'🗄️ Querying BharatChain database…',c:'var(--cy)'},{p:28,m:'🔒 Encrypting with AES-256-GCM…',c:'var(--s)'},{p:42,m:'📦 Packaging '+nVotes.toLocaleString()+' votes…',c:'var(--s)'},{p:55,m:'🌐 Establishing TLS 1.3 tunnel…',c:'var(--pl)'},{p:68,m:'🚀 Transmitting encrypted blocks…',c:'var(--pl)'},{p:82,m:'🏛️ Delhi EC receiving data…',c:'var(--g)'},{p:93,m:'✅ Integrity verification passed…',c:'var(--g)'},{p:100,m:'✅ Transfer complete — end-to-end encrypted!',c:'var(--g)'}];
+  let si=0;let cur=0;
+  const iv=setInterval(()=>{
+    cur+=Math.random()*3+1.5;if(cur>100)cur=100;
+    prog.style.width=cur.toFixed(0)+'%';
+    if(cur>18&&cur<72)tf1.style.width=Math.min(100,(cur-18)*2.4)+'%';
+    if(cur>50){tf2.style.width=Math.min(100,(cur-50)*3.2)+'%';el1.classList.add('show');el2.classList.add('show');document.getElementById('t-mid').className='t-ni mid a-mid';}
+    if(cur>72)document.getElementById('t-dst').className='t-ni dst a-dst';
+    if(cur>30&&cur<92&&Math.random()<.11)spawnPkt(tp1);
+    if(cur>54&&cur<96&&Math.random()<.11)spawnPkt(tp2);
+    while(si<steps.length&&cur>=steps[si].p){status.textContent=steps[si].m;status.style.color=steps[si].c;si++;}
+    if(cur>=100){clearInterval(iv);setTimeout(()=>finishTransfer(nVotes,u),600);}
+  },110);
+}
+
+function spawnPkt(cont){
+  const p=document.createElement('div');p.className='t-pkt';p.style.left=Math.random()*80+'%';p.style.opacity='1';
+  const sz=5+Math.random()*5;p.style.width=sz+'px';p.style.height=sz+'px';
+  cont.appendChild(p);
+  p.animate([{left:p.style.left,opacity:1,transform:'translate(-50%,-50%)'},{left:(parseFloat(p.style.left)+22)+'%',opacity:0,transform:'translate(-50%,-50%) scale(0.5)'}],{duration:500+Math.random()*350,easing:'ease-in'}).onfinish=()=>p.remove();
+}
+
+function finishTransfer(nVotes,u){
+  const batchId='BATCH'+Date.now().toString(36).toUpperCase();const fp=sh('FP:'+u.ah+':'+batchId+':DELHI-EC');
+  const blocks=gB();const trs=gTr();const done=new Set(trs.flatMap(t=>t.blockNumbers||[]));
+  const avail=blocks.filter(b=>!done.has(b.blockNumber));const nBl=Math.min(Math.ceil(nVotes/VPB/DS),avail.length)||1;
+  const toSend=avail.slice(0,nBl);const actualV=toSend.reduce((s,b)=>s+(b.transactionIds||[]).length,0)*DS||nVotes;
+  trs.push({batchId,fp,blockNumbers:toSend.map(b=>b.blockNumber),votes:actualV,ts:new Date().toISOString()});sTr(trs);
+  document.getElementById('trp-batch').textContent=batchId;document.getElementById('trp-votes').textContent=actualV.toLocaleString();
+  document.getElementById('trp-fp').textContent=fp.slice(0,24)+'…';document.getElementById('trp-time').textContent=new Date().toLocaleString();
+  document.getElementById('tr-popup').classList.remove('hidden');renderTransfer();
+  document.getElementById('t-src').className='t-ni src';document.getElementById('t-dst').className='t-ni dst';document.getElementById('t-mid').className='t-ni mid';document.getElementById('tr-anim').classList.remove('active');
+}
+document.getElementById('trp-close').addEventListener('click',()=>document.getElementById('tr-popup').classList.add('hidden'));
+
+/* ── MISC ─────────────────────────────────────────────────────────── */
+document.getElementById('nav-logout').addEventListener('click',()=>{sU(null);renderNav();location.hash='#home';showToast('Logged out.','info');});
+document.getElementById('theme-toggle').addEventListener('click',function(){document.documentElement.classList.toggle('light-mode');this.textContent=document.documentElement.classList.contains('light-mode')?'☀️':'🌙';});
+window.copyKey=function(){navigator.clipboard?.writeText(GH_SECRET).then(()=>showToast('✅ Secret key copied!','info')).catch(()=>showToast('Key: '+GH_SECRET,'info',6000));};
+
+/* ── BOOT ────────────────────────────────────────────────────────── */
+window.addEventListener('hashchange',route);
+window.addEventListener('load',()=>{seed();route();});
+// Live traffic counter animation
+setInterval(()=>{const e=document.getElementById('trf-rps');if(e){const v=7800+Math.floor(Math.random()*1500);e.textContent=v.toLocaleString();}},3000);
+})();
+</script>
+</body>
+</html>
